@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-29
+
+- Run paired reviews in the source repository so the author and critic can
+  verify project evidence independently. Continue headless Antigravity reviews
+  with permitted file access when shell execution is blocked.
+
 ## [0.5.0] - 2026-11-23
 
 - Start a paired review by naming the project functionality you want to
