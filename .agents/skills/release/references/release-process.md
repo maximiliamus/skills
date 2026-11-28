@@ -40,8 +40,11 @@ first failed gate.
 
 4. Require `origin/master` to be an ancestor of local `HEAD`. Stop on
    divergence or when the remote contains commits not present locally.
-5. Resolve the requested target with the bump helper's `--dry-run`. Default to
-   minor only when the operator supplied neither a kind nor an exact version.
+5. Review the full change set since the latest reachable release. Use the
+   [$bump-version](../../bump-version/SKILL.md) rules to choose the bump from the
+   included changes or honor the operator's explicit selection. State the target
+   and why it was chosen. Pass the selected kind or exact version to the bump
+   helper with `--dry-run`.
 6. Require that neither the local repository nor `origin` already has the
    target `vX.Y.Z` tag.
 

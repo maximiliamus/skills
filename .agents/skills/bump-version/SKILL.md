@@ -1,6 +1,6 @@
 ---
 name: bump-version
-description: Bump the shared maximiliamus/skills repository version and release changelog. Use when preparing the next skills release, defaulting to the next minor version, applying an explicitly requested patch or major bump, or setting an exact X.Y.Z or vX.Y.Z version. Do not use for Spec Kit Canon product version changes.
+description: Choose and apply the next maximiliamus/skills release version and update its changelog. Use for a patch, minor, major, or exact version bump. Do not use for Spec Kit Canon product version changes.
 ---
 
 # Bump Version
@@ -10,23 +10,23 @@ prepares release metadata; it does not commit, tag, push, or publish.
 
 ## Resolve The Target
 
-- When asked to infer the release kind from the changes, use SemVer:
-  - while the current major version is zero, use minor for breaking changes in
-    skill contracts, command interfaces, or directory schemas;
-  - move from `0.x` to `1.0.0` only when the operator explicitly declares the
-    product ready for its first stable release;
-  - after `1.0.0`, use major for breaking changes in skill contracts, command
-    interfaces, or directory schemas;
-  - minor for new skills or backward-compatible feature enhancements;
-  - patch for bug fixes, documentation updates, or internal performance
-    improvements.
-- A request to bump the skills version without another qualifier means the next
-  minor version.
-- Honor an explicit `minor`, `patch`, or `major` bump.
-- Honor an exact stable SemVer supplied as `X.Y.Z` or `vX.Y.Z`; write it without
-  the leading `v`.
-- Require the target to be greater than the current `[project].version` in
-  `pyproject.toml`.
+Honor an explicit `patch`, `minor`, `major`, or exact stable version supplied
+as `X.Y.Z` or `vX.Y.Z`. Store exact versions without the leading `v`.
+
+Otherwise, inspect the full change set included since the latest reachable
+release and choose the bump from its combined user impact:
+
+- Patch for compatible fixes, documentation updates, or performance improvements.
+- Minor for new skills or backward-compatible feature enhancements. While the
+  current version is `0.x`, also use minor for breaking changes to skill
+  contracts, command interfaces, or directory schemas.
+- Major for breaking changes once the current version is `1.0.0` or later.
+  Move from `0.x` to `1.0.0` only when the operator explicitly declares the
+  first stable release.
+
+Before writing either file, state the proposed version and why it was chosen.
+Identify the changes that justify an inferred bump. Require the target to be
+greater than the current `[project].version` in `pyproject.toml`.
 
 ## Apply The Bump
 
@@ -42,19 +42,10 @@ behavior and compatibility or migration information that users need; omit
 internal design choices, refactors, tests, release mechanics, and versioning
 policy.
 
-Run the bundled helper. The default is a minor bump:
+Run the bundled helper with the chosen kind. This applies a patch bump.
 
 ```bash
-python .agents/skills/bump-version/scripts/bump_version.py
-```
-
-Select another relative bump:
-
-```bash
-python .agents/skills/bump-version/scripts/bump_version.py \
-  --kind patch
-python .agents/skills/bump-version/scripts/bump_version.py \
-  --kind major
+python .agents/skills/bump-version/scripts/bump_version.py --kind patch
 ```
 
 Set an exact version only when explicitly requested:

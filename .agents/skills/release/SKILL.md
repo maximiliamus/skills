@@ -25,7 +25,8 @@ Before taking release action, load these sources completely:
 
 1. Repository instructions.
 2. [Skills Release Process](references/release-process.md).
-3. `$bump-version`.
+3. [`$bump-version`](../bump-version/SKILL.md) for choosing the version from
+   the changes in the release.
 4. `skills/commit-bulk-changes/SKILL.md`.
 
 Follow the referenced release process in order. Treat every preflight,
