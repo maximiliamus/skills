@@ -8,35 +8,45 @@ model identities from runtime metadata or a documented dispatch contract, not a
 model's self-description. Labels such as Codex or Claude are not model IDs.
 Never silently substitute a model or have one model impersonate both roles.
 
-Run both participants from the project root. Give them the original file's path
-and let them open that file and related project evidence directly. For an initial
-review of specified functionality without a source file, give the critic the
-requested scope instead. Subsequent turns receive the paths to the current plan,
-latest opponent reply and relevant earlier responses. Send the participant its
-role and dialogue rules; include the plan format when the author needs to create
-or update the plan.
+The coordinator launches each independent participant in its configured runtime
+and explicitly sets the working directory to the root of the repository that
+owns the source document. Set it in the runtime call or the process launcher.
+For an initial review without a source file, use the root of the repository
+whose functionality is under review.
+
+Give each participant the review goal and the original document's path. For an
+initial review without a source file, give the critic the requested scope.
+On later turns, also pass the current plan when it exists, the latest opponent
+reply and earlier discussion records. Send the participant its role and dialogue
+rules. Include the plan format when the author needs to create or update the plan.
 Use the client's dedicated agent or system-instruction channel for this role
 when available, while preserving its tool permissions and approval settings.
+
+Use the runtime's native file-reading and search tools as the primary way to
+explore the repository. Each participant independently chooses which files and
+evidence to inspect within that repository and the effective permissions. The
+coordinator may suggest starting paths for that investigation. Check ordinary
+repository read access separately from permission to execute shell commands.
+
 Do not add output-length targets or demand a fixed report structure. Each
 participant writes its own response without a coordinator editing cycle.
-On resumption, reconstruct context from
-the Markdown files and retain the participants listed in the plan. Include
-discoveries recorded in earlier replies; do not depend on a surviving private
-model context. Both models
-may inspect the system for evidence. Before passing the turn, each must record
-new significant findings, source locations, observed check results and implications
-in its reply; later turns can cite them. If the context and investigation do not
-establish an answer, report that limitation, label any hypothesis, or defer the
-question until clarification.
+On resumption, reconstruct context from the Markdown files and retain the
+participants listed in the plan. Include discoveries recorded in earlier
+replies so that the turn can proceed without surviving private model context.
+Before passing the turn, each participant must record new significant findings,
+source locations, observed check results and implications in its reply. Later
+turns can cite them. If the context and investigation do not establish an answer,
+report that limitation, label any hypothesis, or defer the question until
+clarification.
 Do not fill missing evidence with invented facts or claim unperformed checks.
 No separate transport or session record is required.
 
 ## Dispatch
 
-Use native subagents when they support both selected concrete models and repeated
-turns. Spawn two independent contexts and keep one outstanding turn. Save each
-reply and any changes the author made to the plan before passing control to the
-opponent.
+Use native subagents when the dispatch supports an explicit working directory,
+both selected concrete models and repeated turns. Spawn two independent contexts
+and keep one outstanding turn. Save each reply and any changes the author made
+to the plan before passing control to the opponent.
 Do not create
 visible user-owned chats to implement internal participants.
 
@@ -51,7 +61,7 @@ Where supported, the general call shapes are:
 ```text
 codex exec --model <concrete-id> --sandbox read-only --json -
 claude --print --model <concrete-id> --output-format stream-json --verbose
-agy --print <prompt> --model <id> --mode plan --sandbox --output-format json
+agy --print <prompt> --model <id> --mode plan --sandbox --output-format stream-json
 ```
 
 Use stdin or structured arguments for prompts. Check actual model identity,
@@ -86,44 +96,51 @@ different limit requested by the operator. Allow the CLI to report its
 terminal result before the coordinator's outer deadline. Treat a timeout
 or partial output as a failed attempt and keep the same turn pending.
 
-Prepare access before a headless turn:
+### Native Repository Access
 
-- Inspect the effective permissions and the evidence the participant needs.
-  Prefer native file-reading and search tools within the authorized scope.
-  Adding a workspace with `--add-dir` does not grant command permission.
-- When local help supports `--settings`, use its session-only override for
-  necessary grants, preserving existing allow, deny and ask rules. Do not assume
-  permission arrays merge. Add only concrete `read_file(<path>)` grants needed
-  for authorized evidence; keep explicit denials and approval requirements.
-  Deny takes precedence over Ask, which takes precedence over Allow. A matching
-  Ask rule still needs operator resolution; adding Allow does not override it.
-- Keep planning mode and the sandbox. Do not combine `--mode plan` with
-  `--disable-slash-commands` when the client warns that this disables planning.
-  Planning mode is not itself a read-only permission boundary.
-- A shell command used for reading still needs command permission. Do not grant
-  `command(*)`, a whole shell, or an unrestricted command prefix as a read-only
-  substitute. Use only an already authorized, narrowly matched operation whose
-  matching behavior is verified. Never enable permission bypass to unblock review.
-- If direct access is unavailable, supply the necessary authorized texts through
-  stdin using a supported input format. For `--input-format stream-json`, send
-  user events and use `--output-format stream-json`; consume the terminal result.
-  This does not authorize access to denied files or disclosure outside the agreed
-  scope. If required evidence remains unavailable, report the limitation and stop.
+Check effective native read access before a headless turn. Use native tools such
+as `read_file` and the runtime's search tools for independent repository
+investigation. Preserve the existing allow, deny and ask rules. A matching Deny
+takes precedence over Ask, and Ask takes precedence over Allow.
 
-Do not persist review-specific grants in the user's global settings or the skill
-configuration. A persistent permission change needs separate operator direction.
-If session overrides are unsupported, use already permitted access or report the
-specific missing permission instead of changing global defaults.
+When a grant is needed for authorized evidence and local help supports
+`--settings`, use a session-only override with concrete `read_file(<path>)`
+entries. Verify how permission arrays are applied before using an override. Keep
+review-specific grants out of global settings and the skill configuration. If
+session overrides are unavailable, use access already allowed by the runtime.
+
+If direct access is unavailable, supply necessary text through stdin only when
+the participant is authorized to receive it and the access rules allow it.
+With `--input-format stream-json`, send user events, use
+`--output-format stream-json` and consume the terminal result. If evidence needed
+for independent review remains unavailable, report the limitation and stop.
+
+### Shell Permissions In Headless Mode
+
+Every shell command requires effective execution permission, including commands
+that only read or list files. The repository working directory, `--add-dir`,
+`--mode plan` and `--sandbox` do not by themselves grant command permission.
+Keep planning mode, the sandbox and the active allow, deny and ask rules. Keep
+`--mode plan` separate from `--disable-slash-commands` when the client warns that
+using both disables planning. In headless request-review mode, an action that
+requires approval cannot wait for interactive approval.
+
+Use a shell operation only if it is already authorized and you have verified
+that the invocation matches a narrow permission rule. If execution permission is
+unavailable, use permitted native tools for the investigation. Respect explicit
+denials, and never bypass permissions or add broad or persistent grants such as
+`command(*)`, a whole-shell rule or an unrestricted command prefix.
+
+### Turn Validation
 
 Prefer streaming output to inspect tool errors as well as the terminal result.
 Check `tool_info.error`, the final envelope's `response`, `error` and
-`denied_actions`, and stderr. An explicit policy denial may appear only in a tool
-error, without `denied_actions`. Antigravity can exit zero with `status: SUCCESS`
-despite a denied tool.
-An empty or whitespace-only response is not a reply. Nonempty `denied_actions`
-must be reported as a blocked attempt, even if response text is present; never
-claim that the denied inspection ran. Keep the pending turn until a permitted
-retry delivers the participant's reply, or stop and report the blocker.
+`denied_actions`, and stderr. Treat nonempty `denied_actions` or an explicit
+permission denial in a tool error or stderr as a blocked attempt, even when
+Antigravity exits zero, reports `SUCCESS` and returns response text. A blocked
+attempt or a blank response leaves the turn pending under the dispatch rules.
+Report the denial and retry the same turn through a permitted route when one
+exists. Accept the reply only after a permitted retry passes the dispatch checks.
 
 When an existing participant context can be addressed safely, use it; otherwise
 supply the Markdown history to a new context on the same model. Do not use a generic
@@ -150,7 +167,9 @@ model behavior.
 For Antigravity, use synthetic evidence to check scoped native reading and a
 denied command without changing persistent permission settings. A denied action
 or empty response must not create a numbered reply or advance the turn, even
-when the process exits zero and the envelope reports success.
+when the process exits zero and the envelope reports success. Retry the same
+turn from the same repository root using permitted native tools. Verify model
+identity and a reply without reported denials before advancing.
 
 For an existing-functionality exercise, start from a review of a trivial defect
 with an explicit role for its writer. Check that the goal comes from the request,

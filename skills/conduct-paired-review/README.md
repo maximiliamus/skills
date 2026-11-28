@@ -3,8 +3,8 @@
 Review a source file or specified project functionality with two models acting
 as author and critic. They exchange Markdown replies and agree on improvements.
 The starting file can be a proposal, a description, a file from the project or
-an initial review. Both models work from the project root and read relevant
-context directly.
+an initial review. The coordinator starts both models in the source repository's
+root. Each model investigates independently using native reading and search tools.
 
 There are two goals: **refine the original intent** and **improve existing
 functionality**. The skill derives the goal from your initial request and context.
@@ -70,8 +70,9 @@ using its own client and Gemini model selection. Override either role in the pro
 or change the defaults in the settings. Ongoing discussions keep the participants
 recorded in their plan. See [configuration details](references/protocol.md#configuration).
 
-Antigravity headless runs prepare scoped access for the current session where
-supported. Empty or permission-blocked responses leave the turn pending.
+For Antigravity headless runs, the coordinator checks native read access and
+shell execution permission separately. Empty or permission-blocked responses
+leave the turn pending.
 See [runtime guidance](references/runtime-execution.md#antigravity).
 
 ## Apply Or Clean

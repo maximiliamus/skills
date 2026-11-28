@@ -69,11 +69,12 @@ numbered reply (`-R01A.md`).
    resolved participants and roles to record in the plan. On resumption, keep
    that pair; settings updates do not silently change an ongoing discussion.
 5. Use [runtime execution](references/runtime-execution.md) to invoke two independent
-   model participants from the project root. Give both the path to the source so
-   they can read it and inspect related project evidence directly. The initiating
-   agent coordinates their turns. This skill explicitly requires two agents; do
-   not impersonate both roles with one model. Report unavailable capabilities
-   instead of silently substituting a model.
+   model participants. Explicitly set the working directory to the source
+   repository's root when dispatching each turn. Give both the goal and the
+   source path so they can investigate independently with native reading and
+   search tools. The initiating agent coordinates their turns. This skill
+   explicitly requires two agents; do not impersonate both roles with one model.
+   Report unavailable capabilities instead of silently substituting a model.
 
 For `claim.md`, replies are `claim-R01C.md`, `claim-R02A.md`, and so on, and the
 plan is `claim-RP.md`. Use `C` for critic and `A` for author. The filenames identify
