@@ -5,7 +5,6 @@ import json
 import os
 import sys
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 from test_runbook_session import (
@@ -698,7 +697,7 @@ def test_retry_cleanup_does_not_delete_files_recreated_at_the_original_location(
     [
         "repo:.runbooks/history/{runId}/journal.json",
         "repo:.runbooks/history/{runId}/staging/report.md",
-        f"repo:.runbooks/history/{uuid4()}/artifacts/report.md",
+        "repo:.runbooks/history/2d7fd410-550c-4ec8-8614-24254aee2717/artifacts/report.md",
     ],
 )
 def test_deliverables_cannot_write_to_reserved_run_paths(repo, target):
