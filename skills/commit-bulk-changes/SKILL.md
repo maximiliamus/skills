@@ -43,6 +43,11 @@ and finish the request. Do not inspect changes, create files, stage or commit.
    Inspect the relevant diffs before deciding how to group changes. Include
    untracked files in the inventory without assuming they belong to the task.
 
+   If changes were staged before this operation, follow the applicable context
+   for how to handle them. If that context leaves their treatment unclear, show
+   the staged changes and ask the operator before changing the index. Apply the
+   answer within the authorized commit scope.
+
    Run `git rev-parse --verify HEAD`. If it fails because the repository has no
    first commit, never expand the requested scope:
 
@@ -86,6 +91,8 @@ and finish the request. Do not inspect changes, create files, stage or commit.
 5. Apply each group safely.
 
    First record the pre-existing staged paths and inspect their staged diff.
+   Keep any staged version selected in step 1. The staging commands below apply
+   only to paths whose intended changes still need to be staged.
 
    - If the repository has no `HEAD` and the request is narrower than a complete
      initial snapshot, stop if any change outside the current group is staged,

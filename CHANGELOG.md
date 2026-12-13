@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Resolve ambiguous staging before committing to use the intended file versions.
+
 ## [0.5.1] - 2026-11-29
 
 - Run paired reviews in the source repository so the author and critic can
