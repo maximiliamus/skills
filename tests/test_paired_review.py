@@ -11,6 +11,46 @@ import pytest
 from test_paired_review_config import SKILL, review
 
 
+def test_clean_preserves_artifact_with_standard_review_block(tmp_path):
+    protocol = (SKILL / "references/protocol.md").read_text(encoding="utf-8")
+    section = protocol.split("## Artifact Metadata\n", 1)[1]
+    block = section.split("```yaml\n", 1)[1].split("```", 1)[0]
+    assert block.splitlines() == [
+        "---",
+        "Reviewed: YYYY-MM-DD",
+        'Review models: "<author-model-id> + <critic-model-id>"',
+        "Reviewer: conduct-paired-review",
+        "---",
+    ]
+    source = tmp_path / "artifact.txt"
+    content = block.replace("YYYY-MM-DD", "2026-12-14").replace(
+        "<author-model-id> + <critic-model-id>", "model-a + model-b"
+    ) + "\nOriginal artifact.\n"
+    source.write_text(content, encoding="utf-8")
+    plan = Path(review.review_files(source, as_source=True)["plan"])
+    plan.write_text("Agreed plan", encoding="utf-8")
+    review.clean_review(source, as_source=True)
+    assert not plan.exists()
+    assert source.read_text(encoding="utf-8") == content
+
+
+@pytest.mark.parametrize("leftovers", [("plan",), ("reply",), ("plan", "reply")])
+def test_new_cycle_lookup_exposes_leftovers_until_clean(tmp_path, leftovers):
+    source = tmp_path / "artifact.md"
+    source.write_text("# Design\n\n**Reviewer** — Alice\n", encoding="utf-8")
+    files = {"plan": tmp_path / "artifact-RP.md", "reply": tmp_path / "artifact-R01C.md"}
+    for key in leftovers:
+        files[key].write_text("---\nstatus: applied\n---" if key == "plan" else "Reply")
+    before = {p: p.read_bytes() for p in tmp_path.iterdir()}
+    paths = review.review_files(source, as_source=True)
+    found = [Path(paths["plan"]), *map(Path, paths["replies"])]
+    assert {p for p in found if p.exists()} == {files[key] for key in leftovers}
+    assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
+    review.clean_review(source, as_source=True)
+    assert list(tmp_path.iterdir()) == [source]
+    assert source.read_bytes() == before[source]
+
+
 @pytest.mark.parametrize("name", [
     "\u2603.md", "a" * 150 + ".md", "CON.txt", "CoN.md", "NUL.md", "COM1.md",
 ])

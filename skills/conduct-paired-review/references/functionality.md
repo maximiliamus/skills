@@ -11,7 +11,10 @@ Use the operator's destination when specified and resolve relative destinations
 from the project root. Otherwise, choose `<functionality>-review.md` in that
 root, with a short lowercase ASCII name for the functionality. Check that the
 report path and its dialogue filenames are unused. Report a conflict at an
-explicit destination or choose an unused default name.
+explicit destination or choose an unused default name. For a new cycle on
+the same report, use that report as the starting file. If any review replies
+or plan remain, list them and stop before dispatch. Never pick a different
+destination to bypass that conflict.
 
 Run the critic from the project root. Give it the scope and any paths the
 operator supplied as evidence. The critic inspects the project directly and
@@ -112,9 +115,11 @@ Keep those implementation steps pending for the operator's own workflow.
 
 Set the paired-review plan to `applied` once the transfer and document checks are
 complete. This records a document update, not completed system improvements.
-Neither the initial review nor later dialogue replies are renamed. Retain all
-files after application. No code or tests are changed by this operation.
+Neither the initial review nor later dialogue replies are renamed.
+No code or tests are changed by this operation.
 
-A separate `clean` removes the generated dialogue replies and paired-review plan.
+By default, keep the replies and plan until a separate `clean`. With
+`cleanOnApply` enabled, run [cleanup](../SKILL.md#clean) automatically after
+verifying the transfer and saving the applied plan.
 It preserves `checkout.md`, including the accepted improvement plan, whether the
 discussion was applied or abandoned.

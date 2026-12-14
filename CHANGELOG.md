@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Paired reviews prioritize the simplest solution that meets the requirements
+  and explain why any disputed complexity needs to stay.
+- Paired reviews can automatically remove the discussion and plan after a
+  verified update, leaving the reviewed artifact ready for another review.
+- Agreed review plans retain the outcome, date, reviewing skill and models.
+  Applying a plan can also record the date, skill and models in the reviewed
+  artifact without changing its implementation status.
+- Starting a fresh review warns about leftover replies or plans and stops
+  before changing them. Applying a later review updates the existing review
+  details without accumulating duplicates.
+
 ## [0.5.2] - 2026-12-14
 
 - Resolve ambiguous staging before committing to use the intended file versions.

@@ -87,9 +87,9 @@ and the operator's decision is pending), `approved` (the operator accepted),
 name for `agreed`. Write `agreed` when recording new consensus.
 `applied` means the original document incorporates the agreed results.
 Implementation described in that document requires its own authorization.
-There are no other metadata fields or hidden state. Approval is established by
-reading the actual responses and current plan; modifying the plan requires renewed
-approval from both participants.
+Replies and plans have no other frontmatter or hidden state. Verify approval
+by reading the actual responses and current plan. Modifying the plan requires
+renewed approval from both participants.
 
 ## Configuration
 
@@ -133,6 +133,86 @@ a third participant replaces only that role. Two overrides must be distinct.
 Write the selected pair in the plan. Resume from that plan rather than changing
 participants because the settings changed. No configuration snapshot is needed.
 
+Schema 1 accepts two independent optional booleans:
+
+- `includeReviewMetadataOnApply` adds review fields during application.
+- `cleanOnApply` removes the replies and plan after verified application.
+
+Both default to `false`. Reject non-booleans and duplicate
+JSON keys at any level, including in the bundled template. Never add
+missing options to existing settings during initialization or update.
+
+## Review Record
+
+Whenever both participants approve the current plan with no open issues, the
+author records the outcome in the plan body regardless of
+`includeReviewMetadataOnApply`.
+Keep the existing Participants section with actual author and critic model IDs
+verified against the approving replies and runtime identities. Add a single
+section like this, substituting the actual local date of consensus and outcome:
+
+```markdown
+## Review
+
+- Reviewed: YYYY-MM-DD
+- Reviewer: conduct-paired-review
+- Result: Agreed on revisions
+```
+
+For a no-change plan use `Agreed without revisions`. Preserve the record and
+Participants through operator approval and application. If substantive changes
+reopen the plan, reset its status to `reviewing` and remove the obsolete Review
+section until renewed consensus. Never record success for incomplete or stalled
+discussions. Recording the outcome alone leaves the approved content unchanged.
+
+## Artifact Metadata
+
+Only during explicit `apply` with `includeReviewMetadataOnApply` set to
+`true`, use the reviewed artifact linked in Goal, including an initial
+review or description.
+Never insert metadata into code, supporting evidence, replies or unrelated
+files. Respect read-only restrictions. Verify both approvals against the same
+current plan before writing. Skip already applied plans.
+
+Read the plan's Review and Participants sections and cross-check them against
+the replies. For older plans recover missing values only from reliable review
+evidence. If values conflict or are unavailable, stop before editing and
+report the gap. Never substitute today's date or configured model defaults.
+
+As part of applying the verified plan, the author writes exactly three fields:
+
+- `Reviewed` copies the consensus date in `YYYY-MM-DD` format.
+- `Review models` joins the author and critic model IDs in order with ` + `.
+- `Reviewer` copies the exact skill name `conduct-paired-review`.
+
+Keep Result in the plan only.
+
+Use the existing metadata format and location, including frontmatter, a table
+or labeled lines. A Markdown header under the title counts as metadata. Extend
+it there using the same labels, separators and styling without adding YAML.
+The three fields describe the latest applied review. Replace all three in
+place on each newly applied cycle, even if the previous reviewer was a person
+or a different tool. No extra confirmation is needed. Consolidate duplicates,
+insert missing fields and never append review history. Preserve unrelated
+metadata, formatting, implementation status and agreed text.
+Never add a result field or mark work complete.
+
+For plain text without recognizable metadata, prepend Obsidian-compatible YAML
+frontmatter at the very start of the file. Put the opening `---` on line one,
+substitute actual values and quote and escape the model string as YAML.
+Keep the original text after the closing delimiter.
+
+```yaml
+---
+Reviewed: YYYY-MM-DD
+Review models: "<author-model-id> + <critic-model-id>"
+Reviewer: conduct-paired-review
+---
+```
+
+Reuse this block on subsequent reviews. Verify the diff and exactly one of each
+field. These fields confer no approval or authorization to apply the plan.
+
 ## Filename Helper
 
 Participants write Markdown replies; the author writes and updates the plan.
@@ -146,6 +226,7 @@ python <helper> files <absolute-source-path> --as-source
 python <helper> files <absolute-plan-path>
 python <helper> inspect-review <absolute-review-path> --author-role author
 python <helper> clean <absolute-source-path> --as-source
+python <helper> clean <source> --as-source --after-apply <plan>
 ```
 
 `files` lists the exact numbered filename family and plan path without creating
@@ -182,10 +263,16 @@ context, not an invented session.
 `clean` removes only `<stem>-R<turn>C.md`, `<stem>-R<turn>A.md` and `<stem>-RP.md`
 beside the original source. Resolve that original document from the plan's Goal
 and use `--as-source` to preserve its full filename, including a review suffix.
-The original review is never a generated reply or a cleanup target. Before
-invoking it,
-the coordinator must receive a separate operator `clean` command. Application
-always retains the dialogue and plan, regardless of its outcome.
+The original review is never a generated reply or a cleanup target.
+Manual mode requires a separate operator `clean` command. Automatic mode
+requires explicit `apply` and [verified success](../SKILL.md#apply) in this
+invocation. Use absolute paths for the source and the exact applied plan.
+The helper checks
+the source, plan path, current project flag and the saved three-line header
+(`---`, `status: applied`, `---`). The coordinator verifies the actual
+document update and approvals. Never infer success from the header alone.
+Both modes remove the plan last so a later manual cleanup can finish after
+an interruption.
 If a cleanup candidate has its own plan or replies, the helper returns
 `needs-clarification` (exit code 2) before deleting anything. Resolve the overlap
 with the operator; a matching filename alone does not authorize deleting another

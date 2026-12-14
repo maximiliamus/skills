@@ -18,7 +18,9 @@ Give each participant the review goal and the original document's path. For an
 initial review without a source file, give the critic the requested scope.
 On later turns, also pass the current plan when it exists, the latest opponent
 reply and earlier discussion records. Send the participant its role and dialogue
-rules. Include the plan format when the author needs to create or update the plan.
+rules. On every critic dispatch, including the initial investigation and
+resumed turns, explicitly include the [simplicity criterion](../SKILL.md#dialogue).
+Include the plan format when the author needs to create or update the plan.
 Use the client's dedicated agent or system-instruction channel for this role
 when available, while preserving its tool permissions and approval settings.
 
@@ -74,13 +76,16 @@ published files and report the actual blocker. Retry the same pending turn only
 after addressing its cause within the authorized scope; stop if it recurs.
 These are transport checks, not a review or rewrite of the participant's content.
 
-During review, both participants read evidence and author responses. After the
-operator authorizes `apply`, the author updates only the original document at its
-existing filename. For existing functionality, transfer the agreed steps into
+During review, both participants read evidence and author responses. At
+consensus the author records the outcome in the plan only. On explicit
+`apply`, the author updates the original and includes
+[artifact metadata](protocol.md#artifact-metadata) if enabled.
+
+For existing functionality, transfer the agreed steps into
 the initial review as its accepted improvement plan; leave implementation to the
-operator's own workflow. Verify the document update and preserve the replies and
-plan afterward. The coordinator performs
-cleanup only in response to a separate operator `clean` command.
+operator's own workflow. The coordinator retains replies and plan unless the
+operator requests `clean` or `cleanOnApply` enables
+[automatic cleanup](../SKILL.md#apply) after a verified document update.
 
 ## Antigravity
 
@@ -154,7 +159,8 @@ Consult the official [headless reference](https://antigravity.google/docs/cli/he
 
 ## Small Smoke Exercise
 
-Use `assets/smoke-claim.md` in a disposable directory. The critic should identify
+Use `assets/smoke-claim.md` with default settings in a disposable directory.
+The critic should identify
 the incorrect total, the author should agree on a precise correction, and both
 should approve the plan. Verify that only numbered Markdown replies and a plan
 were created and that the source is unchanged before operator-authorized application.
@@ -163,6 +169,36 @@ the coordinator forwards responses without assessing or shortening them.
 Verify that application retains all replies and the plan, and only a separate
 `clean` command removes them. Mocked file-operation tests do not prove independent
 model behavior.
+
+For a simplicity check, add a requirement to document a fixed total once
+and a suggested configurable calculator with no other use. Verify the critic
+considers direct correction, explains why it meets the requirement and checks
+the arithmetic. The author should resolve the suggestion in the plan.
+
+Repeat with `includeReviewMetadataOnApply` enabled and a plain-text
+artifact. Verify consensus records the date, skill, outcome and models in the plan
+alone. Apply later from the saved plan. Check the corrected total and one
+YAML block starting on line one with only `Reviewed` (original consensus date),
+`Review models` (author + critic IDs) and `Reviewer` (`conduct-paired-review`).
+Repeat with a no-change plan and a Markdown header under the title. Only
+`apply` should update that header without duplicates or extra YAML. Verify
+implementation status survives and repeat application and cleanup preserve
+the fields. Check that read-only, stalled and incomplete reviews leave the
+artifact untouched.
+
+Request a new cycle with an applied plan, a lone plan and a lone reply in
+separate trials. Expect a message listing the files and no dispatch or edits.
+After explicit cleanup, review the edited artifact again with a different
+pair. Confirm the old metadata survives until the new plan is applied.
+Verify replacement of all three fields even with a human reviewer in the
+old header. Check for a single set of fields and no unrelated changes.
+
+Enable `cleanOnApply` with and without metadata. Test application from both
+the artifact and the plan. Verify only the replies and plan disappear after
+successful verification, including for a no-change plan. Fail a document
+check and verify all review files remain. Block cleanup after success and
+verify the artifact stays updated, the plan remains applied and the operator
+can finish with manual cleanup without reapplying the plan.
 
 For Antigravity, use synthetic evidence to check scoped native reading and a
 denied command without changing persistent permission settings. A denied action
@@ -176,5 +212,5 @@ with an explicit role for its writer. Check that the goal comes from the request
 the source keeps its name, and the opponent writes the new `R01` reply. After
 `apply`, the original review should contain the accepted improvement steps, while
 the reviewed code and tests remain unchanged. A separate `clean` must preserve
-that review.
+that review, including its three review fields when enabled.
 An unclear goal must prompt an operator question before the dialogue starts.

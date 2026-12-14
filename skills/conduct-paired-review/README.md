@@ -2,7 +2,7 @@
 
 Review a source file or specified project functionality with two models acting
 as author and critic. They exchange Markdown replies and agree on improvements.
-The starting file can be a proposal, a description, a file from the project or
+The reviewed artifact can be a design, a description, a project file or
 an initial review. The coordinator starts both models in the source repository's
 root. Each model investigates independently using native reading and search tools.
 
@@ -11,16 +11,16 @@ functionality**. The skill derives the goal from your initial request and contex
 If the intended goal or result is unclear, it asks you before starting.
 
 ```text
-$conduct-paired-review "<absolute-path>/proposal.md"
+$conduct-paired-review "<absolute-path>/artifact.md"
 ```
 
-For `proposal.md`, the discussion creates only:
+For `artifact.md`, the discussion creates only:
 
 ```text
-proposal-R01C.md
-proposal-R02A.md
-proposal-R03C.md
-proposal-RP.md
+artifact-R01C.md
+artifact-R02A.md
+artifact-R03C.md
+artifact-RP.md
 ```
 
 Names preserve the original spelling: `AUDIT.md` produces `AUDIT-R01C.md` and
@@ -31,8 +31,12 @@ plan lists concrete changes, unresolved questions and acceptance checks.
 Both models must approve it. Four replies without reducing unresolved questions
 stop the discussion as `stalled`; continuing progress has no fixed round limit.
 
-The author maintains the plan, and the critic critically checks the findings and
-proposed improvements. The coordinator passes their turns and materials without
+The author maintains the plan. On every pass the critic checks correctness,
+edge cases and unnecessary complexity in the reviewed work, the plan and
+its own recommendations. Both models favor the simplest solution that meets
+the goal and preserves required guarantees. The author incorporates supported
+simplifications or explains why the extra complexity is needed.
+The coordinator passes their turns and materials without
 reviewing or editing their responses. Messages stay focused on the substance,
 without filler or unnecessary repetition. Participants choose the detail needed
 to resolve the question; there are no length targets or mandatory repetitions.
@@ -75,30 +79,70 @@ shell execution permission separately. Empty or permission-blocked responses
 leave the turn pending.
 See [runtime guidance](references/runtime-execution.md#antigravity).
 
+## Review Status
+
+At consensus the author records the date, reviewing skill, actual models by
+role and outcome in the plan. The reviewed artifact remains unchanged.
+
+Set `"includeReviewMetadataOnApply": true` in project settings to copy
+three fields from the plan only when you run `apply`, including for a plan
+without revisions.
+The default is `false`. Existing settings without this key work unchanged.
+
+- `Reviewed` is the date of consensus, even if you apply the plan later.
+- `Review models` lists the actual author and critic model IDs joined by ` + `.
+- `Reviewer` is `conduct-paired-review`.
+
+This works for documents such as designs, descriptions and initial reviews.
+Existing metadata keeps its format. Plain text gets
+[Obsidian YAML frontmatter](references/protocol.md#artifact-metadata).
+The result stays in the plan. Implementation status stays unchanged.
+Read-only reviews and code receive no metadata. Repeating `apply` or running
+`clean` leaves the fields intact.
+
 ## Apply Or Clean
 
 ```text
-$conduct-paired-review "<absolute-path>/proposal.md" apply
-$conduct-paired-review "<absolute-path>/proposal-RP.md" apply
-$conduct-paired-review "<absolute-path>/proposal.md" clean
+$conduct-paired-review "<absolute-path>/artifact.md" apply
+$conduct-paired-review "<absolute-path>/artifact-RP.md" apply
+$conduct-paired-review "<absolute-path>/artifact.md" clean
 ```
 
-Pass either the proposal or its plan. For `proposal.md`, the skill finds
-`proposal-RP.md` beside it and checks that the plan exists before applying it.
-A bare filename such as `proposal.md` is resolved from the current working
+Pass either the artifact or its plan. For `artifact.md`, the skill finds
+`artifact-RP.md` beside it and checks that the plan exists before applying it.
+A bare filename such as `artifact.md` is resolved from the current working
 directory. If the plan is missing, the skill reports this and stops.
 
 `apply` accepts the agreed plan and asks the author to update only the original
-document. For a proposal, it applies document revisions. For a functionality
+document. For a functionality
 discussion, it transfers the agreed steps into the initial review as an accepted
 improvement plan. The operator implements those steps in their own workflow.
 The plan uses `agreed` once both participants confirm it and `applied` after
-the author verifies the document update. The discussion and plan remain afterward.
+the author verifies the document update.
 
-Only a separate `clean` command removes the replies and plan, either afterward
-or when you abandon the plan. It preserves the original document, including an
-initial functionality review and its accepted plan. If nothing remains to delete,
-it replies `nothing to do`.
+By default the replies and plan stay until you run `clean`. To remove them
+automatically after a successful `apply`, set `"cleanOnApply": true` in
+`conduct-paired-review.json`. This also deletes the review record in the plan.
+The original artifact, accepted steps and any metadata survive. The two
+settings work independently.
+
+Cleanup starts only after the document and saved plan have been verified,
+including for a no-change plan. A failed or repeated application never
+triggers cleanup. If cleanup fails, the update stands. Use `clean` to remove
+remaining files or abandon a discussion. With no files to remove, manual
+cleanup replies `nothing to do`.
+
+## Review The Same Artifact Again
+
+If you request a new cycle while any previous reply or plan remains, the
+skill lists those files and stops. It never clears them automatically.
+Use a separate `clean` to remove them when ready, then start a new review
+of the current artifact. Its existing metadata does not block a new review.
+
+The old fields stay untouched through discussion and consensus. With
+`includeReviewMetadataOnApply` enabled, applying the new plan replaces all
+three fields in place, even if the reviewer changed. The artifact keeps only
+the latest applied review. Repeating `apply` for the same plan changes nothing.
 
 ## Start With Project Functionality
 

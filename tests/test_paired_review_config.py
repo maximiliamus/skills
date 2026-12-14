@@ -49,9 +49,114 @@ def test_init_config_creates_exact_template_without_starting_review(project, cap
     path = project / "conduct-paired-review.json"
     assert result["created"] is True and Path(result["configPath"]) == path
     assert path.read_bytes() == (SKILL / "config.json").read_bytes()
+    assert result["config"]["includeReviewMetadataOnApply"] is False
+    assert result["config"]["cleanOnApply"] is False
     assert not list(project.rglob("*-RP.md"))
     assert not list(project.rglob("session.json"))
 
+
+
+@pytest.mark.parametrize("metadata", [None, False, True])
+@pytest.mark.parametrize("cleanup", [None, False, True])
+def test_apply_options_preserved_on_init_and_update(project, capsys, metadata, cleanup):
+    config = template()
+    for key, value in [("includeReviewMetadataOnApply", metadata), ("cleanOnApply", cleanup)]:
+        if value is None:
+            del config[key]
+        else:
+            config[key] = value
+    path = write_json(project / review.PROJECT_CONFIG_NAME, config)
+    before = path.read_bytes()
+    for command in ("init", "update"):
+        assert cli(capsys, command, project)["config"] == config
+        assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("key", ["includeReviewMetadataOnApply", "cleanOnApply"])
+@pytest.mark.parametrize("invalid", [None, 0, 1, "true", "false", [], {}])
+def test_apply_options_require_json_boolean(project, capsys, key, invalid):
+    config = template()
+    config[key] = invalid
+    path = write_json(project / review.PROJECT_CONFIG_NAME, config)
+    before = path.read_bytes()
+    for command in ("init", "update"):
+        assert review.main([command, str(project)]) == 1
+        assert key in json.loads(capsys.readouterr().err)["error"]
+        assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("duplicate", [
+    '"cleanOnApply": true,',
+    '"includeReviewMetadataOnApply": true,',
+    '"includeReviewMetadataOnApply": false,',
+    '"includeReviewMetadataOnApply": "invalid",',
+    '"schemaVersion": 1,',
+    r'"includeReviewMetadataOn\u0041pply": true,',
+])
+def test_duplicate_keys_rejected_before_init_or_update(project, monkeypatch, capsys, duplicate):
+    config = template()
+    config["includeReviewMetadataOnApply"] = True
+    data = ("{" + duplicate + json.dumps(config)[1:]).encode()
+    bundled = project / "template.json"
+    bundled.write_bytes(data)
+    monkeypatch.setattr(review, "CONFIG_TEMPLATE", bundled)
+    path = project / review.PROJECT_CONFIG_NAME
+    assert review.main(["init", str(project)]) == 1
+    assert "Duplicate config key" in json.loads(capsys.readouterr().err)["error"]
+    assert not path.exists()
+    path.write_bytes(data)
+    for command in ("init", "update"):
+        assert review.main([command, str(project)]) == 1
+        assert "Duplicate config key" in json.loads(capsys.readouterr().err)["error"]
+        assert path.read_bytes() == data
+
+
+def test_duplicate_nested_role_is_rejected():
+    with pytest.raises(review.ReviewError, match="Duplicate config key: author"):
+        review.parse_config('{"defaultRoles":{"author":"codex","author":"claude"}}')
+
+
+@pytest.mark.parametrize("case", [
+    "success", "disabled", "unset", "invalid", "missing-config", "missing-source",
+    "other-plan", "missing-plan", "reviewing", "agreed", "approved", "stalled",
+    "body-only", "overlap", "no-as-source",
+])
+def test_automatic_cleanup_guards(project, capsys, case):
+    config = template()
+    config["cleanOnApply"] = {"disabled": False, "invalid": "true"}.get(case, True)
+    if case == "unset":
+        del config["cleanOnApply"]
+    if case != "missing-config":
+        write_json(project / review.PROJECT_CONFIG_NAME, config)
+    folder = project / "docs"
+    folder.mkdir()
+    source = folder / "report-RP.md"
+    if case != "missing-source":
+        source.write_text("Original report and accepted steps")
+    reply = folder / "report-RP-R01C.md"
+    reply.write_text("Review")
+    plan = folder / "report-RP-RP.md"
+    status = case if case in {"reviewing", "agreed", "approved", "stalled"} else "applied"
+    if case != "missing-plan":
+        header = "" if case == "body-only" else f"---\nstatus: {status}\n---\n"
+        plan.write_text(header + "Evidence\nstatus: applied\n", encoding="utf-8-sig")
+    if case == "overlap":
+        (folder / "report-RP-R01C-RP.md").write_text("Nested review")
+    other = folder / "other-RP.md"
+    other.write_text("---\nstatus: applied\n---\n")
+    before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+    args = ["clean", str(source), "--after-apply", str(other if case == "other-plan" else plan)]
+    if case != "no-as-source":
+        args.append("--as-source")
+    code = review.main(args)
+    if case == "success":
+        assert code == 0
+        assert json.loads(capsys.readouterr().out)["removed"] == [str(reply), str(plan)]
+        del before[reply], before[plan]
+    else:
+        assert code == (2 if case == "overlap" else 1)
+        assert "error" in json.loads(capsys.readouterr().err)
+    assert {p: p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
 
 
 @pytest.mark.parametrize("nested", [False, True])

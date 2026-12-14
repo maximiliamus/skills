@@ -42,10 +42,22 @@ def digest(data):
 
 
 
-def read_json(path):
-    value = json.loads(Path(path).read_text(encoding="utf-8"))
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate config key: {key}")
+        result[key] = value
+    return result
+
+
+def parse_config(data):
+    value = json.loads(data, object_pairs_hook=unique_object)
     require(isinstance(value, dict), "Expected a JSON object")
     return value
+
+
+def read_json(path):
+    return parse_config(Path(path).read_text(encoding="utf-8"))
 
 
 
@@ -133,10 +145,14 @@ def update_project_config(root):
 def validate_config(config):
     require(type(config.get("schemaVersion")) is int
             and config["schemaVersion"] == CONFIG_SCHEMA_VERSION, "Unsupported config schema")
+    required = {"schemaVersion", "participants", "defaultRoles", "maxStagnantTurns"}
+    options = {"includeReviewMetadataOnApply", "cleanOnApply"}
     require(
-        set(config) == {"schemaVersion", "participants", "defaultRoles", "maxStagnantTurns"},
+        required <= config.keys() <= required | options,
         "Unexpected or missing config fields",
     )
+    for key in sorted(options):
+        require(isinstance(config.get(key, False), bool), f"{key} must be a boolean")
     participants = config["participants"]
     require(
         isinstance(participants, dict) and len(participants) >= 2,
@@ -222,8 +238,7 @@ def initialize_project_config(root):
     created = False
     if not path.exists():
         data = checked(CONFIG_TEMPLATE).read_bytes()
-        config = json.loads(data)
-        require(isinstance(config, dict), "Expected a configuration object")
+        config = parse_config(data)
         validate_config(config)
         temporary = checked(root / f".{PROJECT_CONFIG_NAME}.init-{uuid.uuid4().hex}.tmp")
         try:
@@ -314,9 +329,23 @@ def inspect_review(source, role=None, confirmed_role=None, instruction=None):
             "firstReply": str(first_reply), "plan": str(plan)}
 
 
-def clean_review(source, *, as_source=False):
+def check_applied_plan(source, plan, expected_plan):
+    require(source.is_file(), "Missing original artifact")
+    require(expected_plan.is_absolute() and checked(expected_plan) == plan and plan.is_file(),
+            "Expected the applied plan for this artifact")
+    root = find_project_root(source.parent)
+    config = read_json(checked(root / PROJECT_CONFIG_NAME))
+    validate_config(config)
+    require(config.get("cleanOnApply") is True, "cleanOnApply is not enabled")
+    # Only the coordinator can verify the actual document update and approvals.
+    with plan.open(encoding="utf-8-sig") as stream:
+        header = [stream.readline().rstrip() for _ in range(3)]
+    require(header == ["---", "status: applied", "---"], "Expected applied plan frontmatter")
+
+
+def clean_review(source, *, as_source=False, after_apply=None):
     paths = review_files(source, as_source=as_source)
-    # The explicit clean command scopes deletion to this exact filename family.
+    # Both cleanup modes use the same filename and overlap protections.
     files = [Path(p) for p in paths["replies"]]
     plan = Path(paths["plan"])
     if plan.exists():
@@ -329,6 +358,9 @@ def clean_review(source, *, as_source=False):
                 "Clarify the overlapping discussions before deleting any files."
             )
     versions = [(path, path.stat(), digest(path.read_bytes())) for path in files]
+    if after_apply is not None:
+        require(as_source and plan in files, "Automatic cleanup requires the source and plan")
+        check_applied_plan(checked(source), plan, Path(after_apply))
     for path, previous, checksum in versions:
         current = checked(path).stat()
         require((current.st_ino, current.st_mtime_ns, current.st_size)
@@ -343,6 +375,8 @@ def main(argv=None):
     parser.add_argument("operation", choices=["init", "update", "files", "inspect-review", "clean"])
     parser.add_argument("path", nargs="?", type=Path)
     parser.add_argument("--project", type=Path)
+    parser.add_argument("--after-apply", type=Path, metavar="PLAN",
+                        help="Guard automatic cleanup after verified application of PLAN")
     parser.add_argument("--author-role", choices=["author", "critic"])
     parser.add_argument("--as-source", action="store_true",
                         help="Treat the path as the original document, even with an RP suffix")
@@ -350,6 +384,8 @@ def main(argv=None):
     parser.add_argument("--operator-instruction")
     args = parser.parse_args(argv)
     try:
+        require(args.after_apply is None or (args.operation == "clean" and args.as_source),
+                "--after-apply requires clean with --as-source")
         require(not args.as_source or args.operation in {"files", "clean"},
                 "--as-source is only valid with files or clean")
         if args.operation in {"init", "update"}:
@@ -367,7 +403,8 @@ def main(argv=None):
                 result = inspect_review(args.path, args.author_role, args.confirmed_role,
                                         args.operator_instruction)
             elif args.operation == "clean":
-                result = clean_review(args.path, as_source=args.as_source)
+                result = clean_review(args.path, as_source=args.as_source,
+                                      after_apply=args.after_apply)
             else:
                 result = review_files(args.path, as_source=args.as_source)
         print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -24,5 +24,7 @@
     "author": "codex",
     "critic": "claude"
   },
-  "maxStagnantTurns": 4
+  "maxStagnantTurns": 4,
+  "includeReviewMetadataOnApply": false,
+  "cleanOnApply": false
 }
