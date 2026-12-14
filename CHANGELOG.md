@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
 - Paired reviews prioritize the simplest solution that meets the requirements
   and explain why any disputed complexity needs to stay.
 - Paired reviews can automatically remove the discussion and plan after a
