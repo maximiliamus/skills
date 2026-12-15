@@ -57,9 +57,11 @@ Immediately after the links, you get a brief report in your language. It opens
 with a short conclusion, pairs the critic's findings with their resolutions in a
 **Problem / What we agreed on** table, highlights the main outcome and key
 decisions, and closes with any remaining disagreements and the plan status. The
-report uses the saved replies and plan. Open findings are marked in the table,
-which is omitted when there are no recorded findings. If agreement was blocked,
-the report explains what prevented it.
+report uses the saved replies and plan. When a saved critic report is the source,
+the summary also uses its findings, even if the review stopped before any replies
+or plan were saved. Open findings are marked in the table, which is omitted when
+there are no recorded findings. If agreement was blocked, the report explains
+what prevented it.
 
 ## Skill Configuration
 

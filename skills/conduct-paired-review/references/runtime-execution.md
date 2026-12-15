@@ -179,6 +179,11 @@ Verify that application retains all replies and the plan, and only a separate
 `clean` command removes them. Mocked file-operation tests do not prove independent
 model behavior.
 
+For an early-stop check, use the critic's saved initial report about the
+incorrect total as the source. Stop before the author saves a reply or plan.
+Verify the final response links the report, includes the incorrect total as an
+open finding in the table, and states the blocker and that no plan was saved.
+
 For a simplicity check, add a requirement to document a fixed total once
 and a suggested configurable calculator with no other use. Verify the critic
 considers direct correction, explains why it meets the requirement and checks

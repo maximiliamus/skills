@@ -208,6 +208,10 @@ before agreement, link all of these files that already exist.
 Immediately after the list, include this brief report in the operator's language
 without waiting for a separate request.
 
+Use the saved replies and plan. If the source is a saved critic report, include
+its findings even when no numbered replies or plan have been saved. Establish
+agreement from the participants' approvals and the current plan.
+
 1. Open with a short conclusion about the critic's main findings and why they
    matter. If there are no recorded findings, say whether the critic found no
    problems or the review stopped before findings were recorded.
@@ -224,8 +228,8 @@ without waiting for a separate request.
    saved status, or saying that no plan was saved. If the review ended without
    agreement, name the open questions or what prevented completion.
 
-Base the report on the saved replies and plan. Relay the participants' recorded
-findings and decisions, and leave their files as written.
+Relay the participants' recorded findings and decisions, and leave their files
+as written.
 
 ## Apply
 
