@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Paired review reports make it easy to see how each finding was resolved,
+  what the participants agreed to change or simplify, and what still needs a
+  decision. They include links to the full discussion and show the plan status.
+
 ## [0.6.0] - 2026-12-14
 
 - Paired reviews prioritize the simplest solution that meets the requirements

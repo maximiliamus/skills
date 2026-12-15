@@ -51,8 +51,15 @@ The source keeps its original name and remains separate from the numbered replie
 The replies and plan are the complete discussion record. Reuse the source or plan
 path to continue.
 
-The final chat response links to the original document, every dialogue reply in
-turn order, and the review plan, using their actual filenames.
+The final chat response lists links to the original document, every saved reply
+in turn order, and the review plan if it exists, using their actual filenames.
+Immediately after the links, you get a brief report in your language. It opens
+with a short conclusion, pairs the critic's findings with their resolutions in a
+**Problem / What we agreed on** table, highlights the main outcome and key
+decisions, and closes with any remaining disagreements and the plan status. The
+report uses the saved replies and plan. Open findings are marked in the table,
+which is omitted when there are no recorded findings. If agreement was blocked,
+the report explains what prevented it.
 
 ## Skill Configuration
 

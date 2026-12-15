@@ -166,6 +166,15 @@ should approve the plan. Verify that only numbered Markdown replies and a plan
 were created and that the source is unchanged before operator-authorized application.
 Verify that findings address the review goal, the author writes the plan, and
 the coordinator forwards responses without assessing or shortening them.
+Verify the [final response](../SKILL.md#final-review-response) lists the source,
+saved replies in turn order and plan. Immediately after the links, expect a
+short conclusion in the operator's language, a two-column Markdown table pairing
+the incorrect total with the agreed correction, a bold main outcome, and a closing
+statement that no disagreements remain and the plan is `agreed`.
+If a trial stops before agreement, verify the report links the files already
+saved, marks unresolved findings as open in the table, and states the open
+questions or blocker and the actual plan status. For a no-findings trial, verify
+the report omits the table and gives the reason for an agreed no-change plan.
 Verify that application retains all replies and the plan, and only a separate
 `clean` command removes them. Mocked file-operation tests do not prove independent
 model behavior.
@@ -173,7 +182,8 @@ model behavior.
 For a simplicity check, add a requirement to document a fixed total once
 and a suggested configurable calculator with no other use. Verify the critic
 considers direct correction, explains why it meets the requirement and checks
-the arithmetic. The author should resolve the suggestion in the plan.
+the arithmetic. The author should resolve the suggestion in the plan. If both
+participants agree on the simpler approach, the final report should include it.
 
 Repeat with `includeReviewMetadataOnApply` enabled and a plain-text
 artifact. Verify consensus records the date, skill, outcome and models in the plan

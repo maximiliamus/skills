@@ -197,11 +197,35 @@ Agreement takes precedence over stagnation.
 A failure, timeout or silence is never agreement. Keep existing files and report
 transport failures; a stopped coordinator resumes only when invoked again.
 
-At the end of a review, finish the chat response with clickable Markdown links
-to the original input document, all saved dialogue replies in turn order, and
-the review plan. Use each file's actual name as the link text and its absolute
-path as the target. Include earlier turns when resuming a discussion. If review
-stops before agreement, link all of these files that already exist.
+## Final Review Response
+
+At the end of the discussion, list clickable Markdown links in this order: the
+original input document, all saved dialogue replies in turn order, and the review
+plan. Use each file's actual name as the link text and its absolute path as the
+target. Include earlier turns when resuming a discussion. If the review stops
+before agreement, link all of these files that already exist.
+
+Immediately after the list, include this brief report in the operator's language
+without waiting for a separate request.
+
+1. Open with a short conclusion about the critic's main findings and why they
+   matter. If there are no recorded findings, say whether the critic found no
+   problems or the review stopped before findings were recorded.
+2. Show a Markdown table with the columns `Problem` and `What we agreed on`,
+   translated into the operator's language. In Russian, use `Проблема` and
+   `На чём сошлись`. Pair each concrete critic finding with its recorded
+   resolution in the same row. For an unresolved finding, mark it as open and
+   state the unresolved point. Omit the table if there are no recorded findings.
+3. Emphasize the **main outcome** in bold and give the key decisions, using a
+   list when helpful. Include any significant agreed simplifications. If both
+   participants agreed on a no-change plan, give their reason. If they did not
+   reach agreement, distinguish pending proposals from any decisions they made.
+4. Close by stating whether any disagreements remain and giving the plan's
+   saved status, or saying that no plan was saved. If the review ended without
+   agreement, name the open questions or what prevented completion.
+
+Base the report on the saved replies and plan. Relay the participants' recorded
+findings and decisions, and leave their files as written.
 
 ## Apply
 
