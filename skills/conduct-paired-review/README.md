@@ -28,8 +28,10 @@ Names preserve the original spelling: `AUDIT.md` produces `AUDIT-R01C.md` and
 
 The critic starts a fresh review. Each model then answers its opponent. The
 plan lists concrete changes, unresolved questions and acceptance checks.
-Both models must approve it. By default, four replies without reducing unresolved
-questions stop the discussion as `stalled`. Progress has no fixed round limit.
+Both models must approve it. After the first plan assessment, four substantive
+replies without reducing open issues normally stop the review as `stalled`.
+This limit is configurable. Both models get to assess the result of your
+decision before a stall. Progress has no fixed round limit.
 
 The author maintains the plan. On every pass the critic checks correctness,
 edge cases and unnecessary complexity in the reviewed work, the plan and
@@ -48,9 +50,10 @@ When an answer cannot be established, they say so and identify hypotheses or
 questions deferred until clarification.
 
 When either model finds a project rule violation, it explains how the
-work violates the rule and proposes a correction. Findings and agreed fixes
-show the rule's full title, preceded by its ID when available. For untitled
-rules, the models summarize the requirement.
+work violates the rule and proposes a correction. From the first draft,
+each finding and related plan task includes the full rule title preceded
+by any assigned ID. For untitled rules, the models keep the ID if present
+and summarize the requirement.
 
 The source keeps its original name and remains separate from the numbered replies.
 The replies and plan are the complete discussion record. Reuse the source or plan
@@ -81,15 +84,16 @@ Before removing those commands, the coordinator might ask, “Should each stage
 remain directly callable by name, or may we replace those commands with one
 entry point and require callers to specify the stage as an argument?”
 
-Dependent work waits for your answer. The author immediately saves it in
-the plan, creating it if needed. The coordinator verifies the save before
-the next turn. If the review stops there, the next participant can use your
-saved answer without asking again. Waiting and saving leave the turn order
-and stagnation count unchanged.
+The review pauses until you answer. The models can continue on independent
+issues only if you explicitly ask them to. The author immediately saves
+each decision in the plan, creating it if needed. If you answer in part,
+the coordinator asks only about the remaining choice. Waiting and saving
+leave the turn order and stagnation count unchanged.
 
-The coordinator passes your answer to both models. The next reply explains
-its effect. Both models still need to approve the resulting plan. Only an
-explicit `apply` authorizes the document update.
+The coordinator verifies the save and passes your answer to both models.
+An interrupted review can resume without repeating a settled question.
+Both models must approve the plan after your decision, even if the tasks
+stay the same. Only an explicit `apply` authorizes the document update.
 
 ## Skill Configuration
 
@@ -168,6 +172,11 @@ including for a no-change plan. A failed or repeated application never
 triggers cleanup. If cleanup fails, the update stands. Use `clean` to remove
 remaining files or abandon a discussion. With no files to remove, manual
 cleanup replies `nothing to do`.
+
+If filenames could belong to different originals, the coordinator checks
+the selected plan's Goal and discussion before resuming or removing it.
+Unclear ownership stops cleanup. If automatic cleanup stops after a
+successful update, the update stands and manual cleanup needs your command.
 
 ## Review The Same Artifact Again
 

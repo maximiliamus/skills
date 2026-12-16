@@ -7,12 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Paired reviews ask for your input when a change could alter the intended
-  outcome. Your decisions are saved immediately so you can resume an
-  interrupted review without revisiting settled questions.
+- Paired reviews pause for your input when a change could alter the intended
+  outcome. Your decisions are saved immediately so you can resume without
+  revisiting settled questions. Both reviewers reassess the plan in light
+  of your decisions before it can be applied.
 - Paired reviews explain which project rule a change violates and how to
   fix it. Rule titles or summaries alongside any assigned IDs make findings
-  and agreed fixes easier to understand.
+  and proposed fixes easier to understand from the first draft.
 - Paired reviews protect unrelated discussions when documents share review
   filenames. You can resume a verified discussion and clear its files while
   keeping other reviews of the same document.

@@ -88,48 +88,53 @@ name for `agreed`. Write `agreed` when recording new consensus.
 `applied` means the original document incorporates the agreed results.
 Implementation described in that document requires its own authorization.
 Replies and plans have no other frontmatter or hidden state. Verify approval
-by reading the actual responses and current plan. Modifying the plan requires
-renewed approval from both participants.
+by reading the actual responses and current plan in
+[decision order](../SKILL.md#continuing-the-discussion).
 
 ## Operator Decisions
 
-Before a plan exists, the first participant records the goal, selected pair
-by role and any constraints known only from the request in the body of the
-new initial report or first reply. This lets a new chat recover the context
-even if only the coordinator noticed a conflict. If the author starts with
-a plan, record this context there. Leave existing sources unchanged.
+In the first new report, reply or author-created plan, record the goal,
+expected outcome, resolved participants by role and all constraints known
+only from the request, including those unrelated to the current issue.
+Keep this context in the body and carry it into the plan. Leave an existing
+source unchanged. A new chat must be able to recover the review even if
+only the first report survives.
 
 Record a [question](../SKILL.md#when-to-ask-the-operator) under the affected
 issue or task in the report or reply that raises it. The author keeps pending
 choices and dependent tasks open in the plan under `reviewing`. Never add a
 turn for the operator.
 
-As soon as the operator decides, the author records the question and decision
-under `Operator decisions` in the plan body, linked to the affected issue or
-task. Preserve exact names, scope, conditions and any reason given in a
-faithful English account. Record the settled part of a partial answer and
-keep the rest open. Mark superseded decisions clearly. Keep decisions even
-when a proposed task is dropped.
+For each answer, the author immediately saves a plan-only entry under
+`Operator decisions`. Link it to the issue or task and include a short
+turn reference such as `Recorded before R01A` or `Recorded after R02A`.
+Use the last published turn at save time, or the pending opener before
+turn 01. Record the question, decision, exact names, scope, conditions and
+any supplied reason faithfully in English. Save partial decisions with
+the rest open. Mark which decision a later one supersedes. Retain the
+history even if the proposed task is dropped.
 
 If there is no plan, the author creates the usual `*-RP.md` with `reviewing`,
 Goal (including the source link), Participants and the decision. Before the
-first reply, note who opens turn 01 so a restart preserves the order.
+first reply, state who opens turn 01 separately from the exact model IDs.
 For an existing plan, preserve unrelated content, set `reviewing` and remove
 any obsolete [review record](#review-record). Leave task revisions and
-assessment for regular turns. Recording alone never resolves the review.
+assessment for regular turns. The save grants no approval and consumes no turn.
 
 The next numbered reply records the decision and assesses its effect. The
 other participant can cite it. On the author's next regular turn, reconcile
 affected tasks, dependencies and acceptance checks with the saved decision.
-Both participants must assess and approve the resulting plan.
 
-On resume, compare the source report, replies and plan. Check for direct
-conflicts with recorded constraints even if neither participant raised them.
-If only the plan has the decision, use it in the pending reply without
-asking again or adding a duplicate. If the answer survives only in a reply
-or the operator's message, have the author save it before continuing. If
-missing or conflicting, clarify only the unresolved choice. Never infer an
-answer from a model's proposal or approval.
+On resume, compare the source, replies, plan and available operator messages.
+Recover the pair, pending role, unanswered questions and constraints.
+Check for direct conflicts with recorded constraints even if neither
+participant raised them.
+Reuse verified entries without duplication, even if no reply mentions them.
+If an answer survives only in a reply or the operator's message, have the
+author save it before continuing. If the answer is missing or conflicting,
+clarify only the unresolved choice. Never infer an
+answer from a model's proposal or approval. Reconstruct the order of decisions
+and approvals using [the consensus rules](../SKILL.md#continuing-the-discussion).
 
 ## Configuration
 

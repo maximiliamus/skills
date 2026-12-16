@@ -58,16 +58,20 @@ numbered reply (`-R01A.md`).
    whether the returned plan path actually exists. If source lookup is
    ambiguous, use an explicit existing plan only after verifying its Goal
    and discussion evidence against the intended original. Stop on missing,
-   ambiguous or conflicting ownership. If the
-   operator requests a **new cycle** and any numbered reply or plan remains,
+   ambiguous or conflicting ownership.
+   If the operator requests a **new cycle** and any numbered reply or plan remains,
    list the conflicting files and stop, even for an applied plan or partial
    history. Never silently resume, clean, overwrite or choose another name.
    Existing metadata in the artifact itself does not block a new cycle.
    With no review files, start fresh from the current artifact.
-   When resuming, recover [operator decisions](references/protocol.md#operator-decisions)
-   before dispatch. Continue after the latest reply, using the opposite role.
-   A plan created to record a decision before turn 01 leaves the original
-   starting role and number intact.
+   On resume, recover [context and decisions](references/protocol.md#operator-decisions)
+   and recheck [approvals](#continuing-the-discussion). Only a published
+   reply advances the turn. A decision-only save preserves the pending role.
+   A regular author draft saved without its reply leaves that author turn
+   pending, including before turn 01. Otherwise continue
+   with the opponent of the last speaker or the original opening role.
+   Preserve a reply inconsistent with the surviving plan and reconcile the
+   discrepancy before accepting approval or dispatching another turn.
    Never invent missing turns or overwrite a reply. If history conflicts
    or has gaps, explain the conflict and clarify it before continuing.
 3. A new document discussion begins with the critic. If an initial review is the
@@ -78,10 +82,10 @@ numbered reply (`-R01A.md`).
    and resume. For a new discussion, initialize it from the bundled template
    if absent. Select two distinct models for a new discussion
    using its default roles and any explicit prompt overrides. Give the author the
-   resolved participants and roles to record in the plan. Have the author
-   record the goal, expected outcome and original artifact link in Goal.
-   On resumption, keep
-   that pair; settings updates do not silently change an ongoing discussion.
+   resolved participants and roles. Preserve the
+   [initial context](references/protocol.md#operator-decisions) from the
+   first report, reply or plan, including a plan created before turn 01.
+   On resumption, keep that pair even if the settings changed.
 5. Use [runtime execution](references/runtime-execution.md) to invoke two independent
    model participants. Explicitly set the working directory to the source
    repository's root when dispatching each turn. Give both the goal and the
@@ -108,8 +112,9 @@ JSON metadata.
 
 ## Dialogue
 
-In the initial report, replies and agreed plan, cite each violated project
-rule by its full title. If the rule has an ID, put it before the title,
+In the initial report, replies and plan, cite each violated project rule
+when drafting the finding or correction, before approval. Give its full
+title. If the rule has an ID, put it before the title,
 for example, `DOC012 — Document public API changes`. If the rule has no
 title, briefly state the requirement instead, keeping any assigned ID.
 Explain exactly how the reviewed work violates the rule and propose a
@@ -211,19 +216,20 @@ trade-off could materially change the result or its consequences.
    one concrete question in the operator's language before further debate,
    approval or a stagnation stop. Present the options and consequences
    neutrally. Leave evaluation to the models.
-3. Pause dependent work until the operator answers. Only independent issues
-   may proceed. Silence, deferral or an ambiguous answer leaves the affected
-   choice open. Ask only for the missing part. If blocked, report what is
-   pending and wait for the operator. A pause for input is part of the
-   discussion and needs no final report.
-4. **Immediately have the author save the decision in the plan** before
-   dispatching another regular turn, even if the critic is next or no plan
-   exists. Follow the [recording and recovery rules](references/protocol.md#operator-decisions).
-   Verify the save before continuing. This is a plan update only. It takes
-   no turn, grants no approval and leaves the stagnation count unchanged.
-5. Pass the answer to both participants as separate operator input. Treat
-   the choice as binding within its scope. Revisit it only if the operator
-   changes it or new evidence materially changes the premise.
+3. Pause all regular turns, even for a question in the initial report.
+   Keep the pending role, turn number and stagnation count. Continue
+   separately **only at the operator's explicit request**. Participants
+   determine which issues are independent. Silence or deferral leaves the
+   question open and grants no permission to proceed. A pause needs no
+   final report.
+4. Immediately have the author [record each decision](references/protocol.md#operator-decisions)
+   in the plan, including the settled part of a partial answer. Follow the
+   [dispatch and verification rules](references/runtime-execution.md#dispatch)
+   before any further regular turn. Clarify only what remains unresolved
+   and keep the pause for those questions.
+5. Forward the answer to both participants separately from their unchanged
+   replies. Treat the choice as binding within its scope. Revisit it only
+   if the operator changes it or new evidence materially changes the premise.
 
 ### Continuing The Discussion
 
@@ -231,12 +237,14 @@ Send the source, current plan if present, latest opponent reply and earlier
 evidence to the next participant automatically. The operator must not relay
 turns. Existing files provide the context when resuming.
 
-Consensus requires both participants to explicitly approve the same current plan
-with no open issues. An operator answer settles only the stated choice. Both
-models must assess its consequences and explicitly approve the resulting plan.
-If the plan changes, obtain both approvals again. A reply's
-status records the participant's position on the whole plan. A no-change plan is
-valid when both models justify it.
+Consensus requires explicit approval of the same current plan by both
+participants with no open issues. Both must assess all applicable operator
+decisions. Count only numbered approvals **after** the latest such decision,
+even if tasks stayed the same. A substantive plan change requires
+both approvals again. For older records, require reliable evidence of the
+order. If uncertain, obtain fresh approvals without reopening a settled
+choice. A reply's status covers the whole plan. Both models may justify
+and approve a no-change plan.
 
 After consensus, have the author set the plan status to `agreed` and save the
 [review record](references/protocol.md#review-record) in the plan body,
@@ -244,18 +252,20 @@ including for a no-change plan. This records the outcome without changing
 the agreed tasks or requiring another reply. The operator's acceptance is a
 separate decision. Leave the reviewed artifact unchanged until explicit `apply`.
 
-Stop as `stalled` after four consecutive replies without reducing unresolved
-issues (two per model), or the configured `maxStagnantTurns`. The first evaluated
-plan establishes the baseline; any decrease resets the count. Participants identify
-unresolved issues and state when agreement or stagnation is reached. The
-coordinator relays that outcome without making its own substantive assessment.
-Agreement takes precedence over stagnation.
+The first evaluated substantive plan establishes the baseline. Participants
+record open issues and progress in their replies. Stop as `stalled` after
+`maxStagnantTurns` consecutive substantive replies (default four) without
+a decrease in open issues. Any decrease resets the count. Count explicitly
+authorized independent turns normally, even with a deferred question.
+At the limit, stop independent turns and retain the unresolved choice.
+Waiting, routing, plan-only saves and resumption leave the count unchanged.
 
-Count substantive numbered replies as usual. Asking the operator, waiting,
-relaying an answer and resuming neither advance nor reset the count. If the
-limit is reached before both participants have evaluated a pending question
-and its answer in the plan, defer declaring a stall until they do. Apply the
-same limit to the running count, including any reset for fewer open issues.
+At the limit, allow both models to assess an answered decision against the
+resulting plan. If the author changes tasks, the critic must see the revision
+before declaring a stall. If both assessed the unchanged plan, no extra
+cycle is needed. Apply the running count immediately after assessment.
+Agreement takes precedence. Participants state the outcome and the
+coordinator relays it.
 
 A failure, timeout or silence is never agreement. Keep existing files and report
 transport failures; a stopped coordinator resumes only when invoked again.
@@ -303,12 +313,14 @@ against the working directory. For a source such as `artifact.md`, derive
 the sibling `artifact-RP.md` using the same naming rules as the discussion;
 the filename helper's `files` operation returns that path. For an explicit plan
 path, use that plan. Check that it exists and read it before applying anything.
-Resolve the original document from the plan's Goal link; clarify a missing or
-ambiguous target instead of guessing or treating the plan itself as the source.
+Resolve the original document from the plan's Goal link and verify the
+discussion belongs to it. Clarify a missing, ambiguous or conflicting target.
 If it is missing, report the expected path and stop without creating a plan or
 starting a new discussion.
 
-Verify the participants' agreement from the replies and the current plan.
+Verify [both approvals and their order](#continuing-the-discussion) from
+the replies and current plan. If uncertain, stop application pending renewed
+consensus.
 Check the [decision history](references/protocol.md#operator-decisions).
 Stop if a conflict or question remains open or a decision still needs to
 be incorporated and reviewed. Answering a question never authorizes `apply`.

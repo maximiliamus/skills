@@ -19,7 +19,8 @@ destination to bypass that conflict.
 Run the critic from the project root. Give it the scope and any paths the
 operator supplied as evidence. The critic inspects the project directly and
 produces an English Markdown report that identifies the project root and scope,
-states the findings or their absence, and records the evidence. After validating
+states the findings or their absence, and records the evidence and
+[initial context](protocol.md#operator-decisions). After validating
 delivery, save the critic's exact report as an unnumbered source document
 without overwriting an existing file. A failed initial review leaves the report
 and dialogue pending.
@@ -27,10 +28,11 @@ and dialogue pending.
 Continue from that file as a review written by the critic. The initial report
 needs no reply frontmatter and carries no approval. Route any
 [operator question](../SKILL.md#when-to-ask-the-operator) in the report before
-the first dependent turn. The author immediately records any decision in
-`<source-stem>-RP.md` beside the report. On its first regular turn, the author
-reads the report and relevant project files, writes `<source-stem>-R01A.md`
-and creates or updates the plan. The critic replies in
+turn 01. Pause regular turns unless the operator explicitly requests
+independent work. Follow the [decision rules](protocol.md#operator-decisions)
+for a plan created before turn 01. On its first regular turn, the author
+reads the report and relevant project files, saves and verifies the plan,
+then publishes `<source-stem>-R01A.md`. The critic replies in
 `<source-stem>-R02C.md`. Use the ordinary consensus, apply and cleanup rules.
 For example, a runbook history review can start with `runbook-history-review.md`,
 followed by `runbook-history-review-R01A.md`.
@@ -106,7 +108,7 @@ For example, a duplicate-payment finding might produce this agreed task:
   check. During `apply`, verify that the review contains this agreed step and
   check; implementing the change and running that new test belong to later work.
 
-Resume from the replies and plan, retaining the stated goal and participants.
+Recover [context and decisions](protocol.md#operator-decisions) on resume.
 
 ## Apply And Clean
 

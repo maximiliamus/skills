@@ -424,23 +424,29 @@ def test_operator_clarifies_role_without_renaming_source(tmp_path):
     assert list(tmp_path.iterdir()) == [source]
 
 
-def test_decision_plan_before_first_reply_preserves_opening_turn(tmp_path):
+@pytest.mark.parametrize("writer,opener,turn", [
+    ("critic", "author", "R01A"),
+    ("author", "critic", "R01C"),
+])
+def test_decision_plan_before_first_reply_preserves_opening_turn(tmp_path, writer, opener, turn):
     source = tmp_path / "stages.md"
     source.write_text("Should the stage commands be merged?", encoding="utf-8")
     plan = tmp_path / "stages-RP.md"
     plan.write_text(
         "---\nstatus: reviewing\n---\n\n## Goal\n\nRefine [stages.md](stages.md).\n"
-        "\n## Participants\n\n- author: model-a (opens turn 01)\n- critic: model-c\n"
-        "\n## Operator decisions\n\nKeep the public stage names.\n",
+        "\n## Participants\n\n- author: model-a\n- critic: model-c\n"
+        f"\nThe {opener} opens turn 01.\n"
+        f"\n## Operator decisions\n\nRecorded before {turn}.\n"
+        "\nT-001: Merge the commands? Keep the public stage names.\n",
         encoding="utf-8",
     )
     before = {path: path.read_bytes() for path in tmp_path.iterdir()}
     expected = {"plan": str(plan), "replies": []}
     assert review.review_files(source, as_source=True) == review.review_files(plan) == expected
-    inspection = review.inspect_review(source, "critic")
+    inspection = review.inspect_review(source, writer)
     assert inspection["plan"] == str(plan)
-    assert inspection["nextRole"] == "author"
-    assert inspection["firstReply"] == str(tmp_path / "stages-R01A.md")
+    assert inspection["nextRole"] == opener
+    assert inspection["firstReply"] == str(tmp_path / f"stages-{turn}.md")
     assert {path: path.read_bytes() for path in tmp_path.iterdir()} == before
 
 

@@ -20,9 +20,11 @@ On later turns, also pass the current plan when it exists, the latest opponent
 reply and earlier discussion records. Give both participants their roles and the
 [dialogue rules](../SKILL.md#dialogue), including how to report project rule
 violations and [when to ask the operator](../SKILL.md#when-to-ask-the-operator).
-Give the first participant the resolved pair and the operator's constraints
-to [preserve on resume](protocol.md#operator-decisions). Pass those constraints
-to both models. On every critic dispatch, including the initial investigation and
+Include rule citations, violations and concrete corrections from the first
+draft of each finding and plan task. Give both models the
+[initial context](protocol.md#operator-decisions) to preserve, including
+for the initial report or a plan created before turn 01.
+On every critic dispatch, including the initial investigation and
 resumed turns, explicitly include the [simplicity criterion](../SKILL.md#dialogue).
 Include the plan format when the author needs to create or update the plan.
 Use the client's dedicated agent or system-instruction channel for this role
@@ -51,28 +53,36 @@ No separate transport or session record is required.
 
 Use native subagents when the dispatch supports an explicit working directory,
 both selected concrete models and repeated turns. Spawn two independent contexts
-and keep one outstanding turn. Save each reply and any changes the author made
-to the plan before passing control to the opponent.
+and keep only one turn outstanding.
 Do not create visible user-owned chats to implement internal participants.
 
-Check for operator questions after each delivery, including the initial report,
-and before resuming. The coordinator alone asks the operator. A pause leaves
-the next role and turn number intact. Do not dispatch turns just to wait.
-Pass the question and the operator's exact answer separately from the unchanged
-participant messages. Immediately dispatch the author to
-[save the decision](protocol.md#operator-decisions) in the plan only. If an
-independent turn is already running, finish saving its output first to avoid
-concurrent writes. Use the same author, repository and delivery checks. The
-expected output is the saved plan or the author's exact plan text for the
-coordinator to save, with no numbered reply.
+For a regular author turn, validate delivery, save and read back the complete
+updated plan before publishing the numbered reply. Verify it matches the
+author's delivery and preserves recorded decisions. If interrupted, inspect
+both files. Before publication, keep the same author turn pending even if
+the plan was saved. Supply that draft on retry. It grants no approval.
+After both outputs are verified, resume after the published reply without
+repeating it. If a published reply conflicts with the surviving plan, preserve
+it and stop for reconciliation by the participants before counting approvals
+or passing control. The coordinator never reconstructs missing author text.
 
-Read back the plan and verify the decision is present before dispatching the
-pending role. On failure or interruption, inspect the actual file before a
-retry. Reuse a complete entry. If the save is unconfirmed, report the
-blocker and pause with the same decision pending. Pass the answer
-to both models on their regular turns, using the saved decision if the
-original message is unavailable. Restore the unresolved issues and stagnation
-count from the saved assessments.
+Check for operator questions after each delivery, including the initial report,
+and before resuming. The coordinator alone asks the operator and enforces
+the [pause](../SKILL.md#when-to-ask-the-operator). If an answer arrives
+during explicitly requested independent work, finish handling that delivery
+first. Never run concurrent plan writes. Before another regular turn,
+dispatch the same author for the [plan-only save](protocol.md#operator-decisions)
+using the same repository and delivery checks. Accept the saved plan or
+the author's exact plan text for the coordinator to save, without a reply.
+
+Read back the plan. Verify the complete entry and turn reference, `reviewing`
+status, intact context and unrelated content, and removal of any obsolete
+Review record. On interruption inspect the file before retrying. Reuse a
+verified save. If incomplete or uncertain, report the blocker and suspend
+regular dispatch until the author recovers it. Pass the question and exact
+answer to both models separately from their unchanged messages, using the
+saved account if the original answer is unavailable. Restore the pending
+turn, open issues and stagnation count from the files.
 
 When another installed client is required, inspect its help and supported
 non-interactive interface. Preserve the user's sandbox and approval settings.
@@ -222,19 +232,43 @@ keeps a check for each public name in the plan. Sharing implementation alone
 should need no question. Require both approvals of the revised plan and leave
 the source untouched.
 
-Start with a question in the critic's initial report. Stop after the author
-saves the answer but before any numbered reply. Resume from the files alone.
-Verify the plan contains the decision once and the author still opens at
-`R01A`. Repeat with the critic next and an existing plan. Verify the critic
-still replies next and both approvals must follow any task changes. Interrupt
-the save itself and check that a missing decision blocks further turns and
-an already saved answer is reused without duplication. Repeat with
-a constraint given only in chat and a conflicting first reply that omits
-the question. Verify the saved context restores the pair and the coordinator
-raises the conflict before the next dependent turn. At the
-stagnation limit, verify that waiting adds no turn, the answer alone resets
-nothing and the participants assess progress on the updated plan before
-declaring a stall.
+Exercise these interruptions and decisions separately.
+
+- Resume with only the initial report, then with only the first reply or
+  a decision-only plan beside an unchanged source. Recover the goal,
+  outcome, overridden pair, opening role and two
+  request-only constraints. Have the first speaker overlook a conflict
+  with one constraint. The coordinator should raise it and retain the other.
+- Start with a question and an unrelated finding. Expect a pause even
+  before turn 01. Give a partial answer and check that only the missing
+  choice is requested. Explicitly allow separate work, then answer during
+  that turn. Verify serialized saves and separate forwarding to both models.
+- Interrupt the decision save before and after writing, with either
+  `R01A` or `R01C` pending. An incomplete entry blocks dispatch. Resume
+  with one verified entry per decision and the same opening turn.
+- After an author approval, record a decision and a critic approval with
+  unchanged tasks. Require fresh author approval. Repeat with changed
+  tasks, a superseding decision and a reopened agreed plan. Check removal
+  of the old Review record. Block application on uncertain order or
+  unreviewed consequences. Recover older approvals only with evidence.
+- Interrupt the first substantive author turn after a decision-only plan
+  before the plan save, between save and publication, then after both.
+  Expect the same author in the first two cases and the critic in the
+  third. No duplicate reply, lost decision or approval from a draft.
+  Mismatch the saved reply and plan and verify a stop without rewriting.
+- Try both openers and either questioner at the stagnation limit. With
+  two issues unchanged through `R06A`, answer before `R07C`. If `R08A`
+  changes tasks, allow `R09C` to assess them. With unchanged tasks stop
+  once both have assessed them. Check a decrease resets the count, agreement
+  wins at the limit, and waiting, saving and resuming preserve the count.
+  Explicit independent work still reaches the limit with a deferred choice.
+- Try a titled rule with and without an ID and an untitled rule with an
+  ID. Check citations, specific violations and corrections in the first
+  drafts, at consensus and after transfer to the source.
+- Give two originals a shared filename family. Try a missing, ambiguous
+  or contradictory Goal and verify the coordinator preserves the files.
+  With reliable evidence, continue via the explicit plan and check that
+  separately authorized manual cleanup preserves both originals.
 
 Repeat with `includeReviewMetadataOnApply` enabled and a plain-text
 artifact. Verify consensus records the date, skill, outcome and models in the plan
