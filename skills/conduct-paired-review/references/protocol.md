@@ -104,27 +104,32 @@ issue or task in the report or reply that raises it. The author keeps pending
 choices and dependent tasks open in the plan under `reviewing`. Never add a
 turn for the operator.
 
-The first regular reply after an answer records the question, the operator's
-decision and its effect. Write a faithful English account, retaining
-exact names, scope, conditions and any reason given. Distinguish the operator's
-words from the participant's conclusions. The other participant can cite
-that reply and assess the consequences on its own turn.
+As soon as the operator decides, the author records the question and decision
+under `Operator decisions` in the plan body, linked to the affected issue or
+task. Preserve exact names, scope, conditions and any reason given in a
+faithful English account. Record the settled part of a partial answer and
+keep the rest open. Mark superseded decisions clearly. Keep decisions even
+when a proposed task is dropped.
 
-On the author's first turn after the answer, carry the decision into the
-plan, including when creating it. Update affected tasks, dependencies and
-acceptance checks. Keep the decision and its reason even if a proposed task
-is dropped. If the decision reopens a settled plan, return it to `reviewing`
-and remove the obsolete [review record](#review-record). Mark any superseded
-choice in the plan and preserve the original replies.
+If there is no plan, the author creates the usual `*-RP.md` with `reviewing`,
+Goal (including the source link), Participants and the decision. Before the
+first reply, note who opens turn 01 so a restart preserves the order.
+For an existing plan, preserve unrelated content, set `reviewing` and remove
+any obsolete [review record](#review-record). Leave task revisions and
+assessment for regular turns. Recording alone never resolves the review.
 
-On resume, match pending questions and decisions across the source report,
-replies and plan before asking or dispatching again. Check for direct conflicts
-with recorded constraints even if no participant raised a question. Reuse the latest clear
-operator decision. If only the reply or plan records it, supply it to the next role
-and complete the missing record on the appropriate regular turn. If interrupted
-before any file captured the answer, recover it from the operator's message
-when available. If missing or conflicting, ask only about that choice.
-Never infer an answer from a model's proposal or approval.
+The next numbered reply records the decision and assesses its effect. The
+other participant can cite it. On the author's next regular turn, reconcile
+affected tasks, dependencies and acceptance checks with the saved decision.
+Both participants must assess and approve the resulting plan.
+
+On resume, compare the source report, replies and plan. Check for direct
+conflicts with recorded constraints even if neither participant raised them.
+If only the plan has the decision, use it in the pending reply without
+asking again or adding a duplicate. If the answer survives only in a reply
+or the operator's message, have the author save it before continuing. If
+missing or conflicting, clarify only the unresolved choice. Never infer an
+answer from a model's proposal or approval.
 
 ## Configuration
 

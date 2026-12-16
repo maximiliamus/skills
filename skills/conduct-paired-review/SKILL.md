@@ -63,6 +63,8 @@ numbered reply (`-R01A.md`).
    With no review files, start fresh from the current artifact.
    When resuming, recover [operator decisions](references/protocol.md#operator-decisions)
    before dispatch. Continue after the latest reply, using the opposite role.
+   A plan created to record a decision before turn 01 leaves the original
+   starting role and number intact.
    Never invent missing turns or overwrite a reply. If history conflicts
    or has gaps, explain the conflict and clarify it before continuing.
 3. A new document discussion begins with the critic. If an initial review is the
@@ -165,8 +167,9 @@ what is missing. Keep proposed changes distinct from evidence about the
 current system. Preserve these distinctions in replies and plans. A question
 needed for agreement stays open; deferral or a guess does not resolve it.
 
-The author creates the plan on its first turn and updates it as the discussion
-requires. For refining the original intent, develop improvements to the proposed
+The author creates the plan on its first turn unless it already recorded an
+operator decision there. Update the same plan throughout the discussion.
+For refining the original intent, develop improvements to the proposed
 idea, requirements and approach. For improving existing functionality,
 develop substantive steps to improve or reconsider system behavior, as well as
 corrections to the review's findings. These agreed steps will be transferred to
@@ -210,18 +213,20 @@ trade-off could materially change the result or its consequences.
    choice open. Ask only for the missing part. If blocked, report what is
    pending and wait for the operator. A pause for input is part of the
    discussion and needs no final report.
-4. Pass the answer to **both** participants as separate operator input on their
-   next turns. Follow the [recording and recovery rules](references/protocol.md#operator-decisions).
-   Treat the choice as binding within its scope. Revisit it only if the
-   operator changes it or new evidence materially changes the premise.
+4. **Immediately have the author save the decision in the plan** before
+   dispatching another regular turn, even if the critic is next or no plan
+   exists. Follow the [recording and recovery rules](references/protocol.md#operator-decisions).
+   Verify the save before continuing. This is a plan update only. It takes
+   no turn, grants no approval and leaves the stagnation count unchanged.
+5. Pass the answer to both participants as separate operator input. Treat
+   the choice as binding within its scope. Revisit it only if the operator
+   changes it or new evidence materially changes the premise.
 
 ### Continuing The Discussion
 
-Send the current plan, latest opponent reply with its recorded discoveries, and
-earlier evidence to the next participant automatically. Before the author's first
-turn, pass the source and available replies without inventing a plan. The operator
-must not relay turns. Existing files
-provide the context when resuming; no separate session record is needed.
+Send the source, current plan if present, latest opponent reply and earlier
+evidence to the next participant automatically. The operator must not relay
+turns. Existing files provide the context when resuming.
 
 Consensus requires both participants to explicitly approve the same current plan
 with no open issues. An operator answer settles only the stated choice. Both

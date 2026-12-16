@@ -27,9 +27,10 @@ and dialogue pending.
 Continue from that file as a review written by the critic. The initial report
 needs no reply frontmatter and carries no approval. Route any
 [operator question](../SKILL.md#when-to-ask-the-operator) in the report before
-the first dependent turn. The author opens the report
-and the relevant project files, then writes `<source-stem>-R01A.md` and
-`<source-stem>-RP.md` beside the report. The critic replies in
+the first dependent turn. The author immediately records any decision in
+`<source-stem>-RP.md` beside the report. On its first regular turn, the author
+reads the report and relevant project files, writes `<source-stem>-R01A.md`
+and creates or updates the plan. The critic replies in
 `<source-stem>-R02C.md`. Use the ordinary consensus, apply and cleanup rules.
 For example, a runbook history review can start with `runbook-history-review.md`,
 followed by `runbook-history-review-R01A.md`.

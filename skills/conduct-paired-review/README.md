@@ -81,12 +81,15 @@ Before removing those commands, the coordinator might ask, “Should each stage
 remain directly callable by name, or may we replace those commands with one
 entry point and require callers to specify the stage as an argument?”
 
-Answer the coordinator once. Dependent work waits for your answer. Waiting
-neither consumes nor resets the stagnation count. The coordinator passes your
-answer to both models, and they record it in the replies and plan so a resumed
-review can use it. You never have to forward messages. Both models still
-need to approve the resulting plan. Only an explicit `apply` authorizes the
-document update.
+Dependent work waits for your answer. The author immediately saves it in
+the plan, creating it if needed. The coordinator verifies the save before
+the next turn. If the review stops there, the next participant can use your
+saved answer without asking again. Waiting and saving leave the turn order
+and stagnation count unchanged.
+
+The coordinator passes your answer to both models. The next reply explains
+its effect. Both models still need to approve the resulting plan. Only an
+explicit `apply` authorizes the document update.
 
 ## Skill Configuration
 
@@ -189,8 +192,8 @@ $conduct-paired-review Review runbook history retention in this project
 The critic first investigates the requested functionality and saves its report
 as an original source file such as `runbook-history-review.md` at the project
 root. You can specify a different report path. The author then writes
-`runbook-history-review-R01A.md` and creates the plan beside the report. The
-critic's next reply is `runbook-history-review-R02C.md`.
+`runbook-history-review-R01A.md` and creates or updates the plan beside the
+report. The critic's next reply is `runbook-history-review-R02C.md`.
 See [the functionality workflow](references/functionality.md#start-with-project-functionality).
 
 ## Start From An Existing Review

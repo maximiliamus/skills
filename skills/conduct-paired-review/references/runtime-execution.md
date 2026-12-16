@@ -59,10 +59,20 @@ Check for operator questions after each delivery, including the initial report,
 and before resuming. The coordinator alone asks the operator. A pause leaves
 the next role and turn number intact. Do not dispatch turns just to wait.
 Pass the question and the operator's exact answer separately from the unchanged
-participant messages to each model on its next dispatch. On resume, use the
-[recorded decision](protocol.md#operator-decisions) if the original message
-is unavailable. Restore the unresolved issues and stagnation count from the
-saved assessments. A failed dispatch leaves the same input pending.
+participant messages. Immediately dispatch the author to
+[save the decision](protocol.md#operator-decisions) in the plan only. If an
+independent turn is already running, finish saving its output first to avoid
+concurrent writes. Use the same author, repository and delivery checks. The
+expected output is the saved plan or the author's exact plan text for the
+coordinator to save, with no numbered reply.
+
+Read back the plan and verify the decision is present before dispatching the
+pending role. On failure or interruption, inspect the actual file before a
+retry. Reuse a complete entry. If the save is unconfirmed, report the
+blocker and pause with the same decision pending. Pass the answer
+to both models on their regular turns, using the saved decision if the
+original message is unavailable. Restore the unresolved issues and stagnation
+count from the saved assessments.
 
 When another installed client is required, inspect its help and supported
 non-interactive interface. Preserve the user's sandbox and approval settings.
@@ -79,10 +89,10 @@ agy --print <prompt> --model <id> --mode plan --sandbox --output-format stream-j
 ```
 
 Use stdin or structured arguments for prompts. Check actual model identity,
-terminal completion, errors, permission denials and a nonempty reply body.
-Exit code zero or a success label alone does not establish delivery. Save the
-participant's response as its numbered Markdown file; transport JSON is not a
-review artifact. An empty response or a permission-blocked attempt creates no
+terminal completion, errors, permission denials and a nonempty result.
+Exit code zero or a success label alone does not establish delivery. Only
+regular dialogue turns produce numbered Markdown replies. Keep transport
+JSON out of the review files. An empty response or a blocked attempt creates no
 reply, approval or turn advance, and does not count toward stagnation. Preserve
 published files and report the actual blocker. Retry the same pending turn only
 after addressing its cause within the authorized scope; stop if it recurs.
@@ -212,10 +222,13 @@ keeps a check for each public name in the plan. Sharing implementation alone
 should need no question. Require both approvals of the revised plan and leave
 the source untouched.
 
-Interrupt first with a question in the initial report and no plan, then in a
-separate trial after a critic reply records an answer but before the author
-updates the plan. Resume with only the saved files. Expect the first choice to
-remain open and the second to be honored without asking again. Repeat with
+Start with a question in the critic's initial report. Stop after the author
+saves the answer but before any numbered reply. Resume from the files alone.
+Verify the plan contains the decision once and the author still opens at
+`R01A`. Repeat with the critic next and an existing plan. Verify the critic
+still replies next and both approvals must follow any task changes. Interrupt
+the save itself and check that a missing decision blocks further turns and
+an already saved answer is reused without duplication. Repeat with
 a constraint given only in chat and a conflicting first reply that omits
 the question. Verify the saved context restores the pair and the coordinator
 raises the conflict before the next dependent turn. At the
