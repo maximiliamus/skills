@@ -17,8 +17,9 @@ whose functionality is under review.
 Give each participant the review goal and the original document's path. For an
 initial review without a source file, give the critic the requested scope.
 On later turns, also pass the current plan when it exists, the latest opponent
-reply and earlier discussion records. Send the participant its role and dialogue
-rules. On every critic dispatch, including the initial investigation and
+reply and earlier discussion records. Give both participants their roles and the
+[dialogue rules](../SKILL.md#dialogue), including how to report project rule
+violations. On every critic dispatch, including the initial investigation and
 resumed turns, explicitly include the [simplicity criterion](../SKILL.md#dialogue).
 Include the plan format when the author needs to create or update the plan.
 Use the client's dedicated agent or system-instruction channel for this role

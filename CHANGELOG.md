@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Paired reviews explain which project rule a change violates and how to
+  fix it. Rule titles or summaries alongside any assigned IDs make findings
+  and agreed fixes easier to understand.
+
 ## [0.7.0] - 2026-12-15
 
 - Paired review reports make it easy to see how each finding was resolved,

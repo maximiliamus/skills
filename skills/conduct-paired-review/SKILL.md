@@ -97,9 +97,17 @@ validation, not substantive review. A failed attempt does not advance the dialog
 
 Reply frontmatter contains only `model` and `status` (`reviewing` or `approved`).
 Plan frontmatter contains only `status`. See [file formats](references/protocol.md#markdown-files).
-No IDs, source fields, revision counters, hashes or JSON metadata are required.
+The frontmatter requires no IDs, source fields, revision counters, hashes or
+JSON metadata.
 
 ## Dialogue
+
+In the initial report, replies and agreed plan, cite each violated project
+rule by its full title. If the rule has an ID, put it before the title,
+for example, `DOC012 — Document public API changes`. If the rule has no
+title, briefly state the requirement instead, keeping any assigned ID.
+Explain exactly how the reviewed work violates the rule and propose a
+concrete change that would satisfy it.
 
 The **critic** critically reviews the described intent or functionality and the
 author's proposed plan: look for gaps, contradictions,

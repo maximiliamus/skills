@@ -47,6 +47,11 @@ expanding the context available to subsequent turns and resumed discussions.
 When an answer cannot be established, they say so and identify hypotheses or
 questions deferred until clarification.
 
+When either model finds a project rule violation, it explains how the
+work violates the rule and proposes a correction. Findings and agreed fixes
+show the rule's full title, preceded by its ID when available. For untitled
+rules, the models summarize the requirement.
+
 The source keeps its original name and remains separate from the numbered replies.
 The replies and plan are the complete discussion record. Reuse the source or plan
 path to continue.
