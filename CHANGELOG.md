@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Paired reviews preserve your design choices and ask for your input when
+  a proposed change could alter the intended outcome. Resumed reviews carry
+  your decisions forward so you can avoid revisiting settled questions.
 - Paired reviews explain which project rule a change violates and how to
   fix it. Rule titles or summaries alongside any assigned IDs make findings
   and agreed fixes easier to understand.

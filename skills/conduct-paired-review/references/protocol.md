@@ -82,7 +82,7 @@ Keep rejected issues with their reasons. Record evidence that the document was
 updated under the corresponding tasks, without claiming the system was changed.
 
 Plan statuses are `reviewing`, `agreed` (both models approve the current plan
-and the operator's decision is pending), `approved` (the operator accepted),
+and operator acceptance of the plan is pending), `approved` (the operator accepted),
 `applied`, and `stalled`. Read `approving` in existing plans as the former
 name for `agreed`. Write `agreed` when recording new consensus.
 `applied` means the original document incorporates the agreed results.
@@ -90,6 +90,41 @@ Implementation described in that document requires its own authorization.
 Replies and plans have no other frontmatter or hidden state. Verify approval
 by reading the actual responses and current plan. Modifying the plan requires
 renewed approval from both participants.
+
+## Operator Decisions
+
+Before a plan exists, the first participant records the goal, selected pair
+by role and any constraints known only from the request in the body of the
+new initial report or first reply. This lets a new chat recover the context
+even if only the coordinator noticed a conflict. If the author starts with
+a plan, record this context there. Leave existing sources unchanged.
+
+Record a [question](../SKILL.md#when-to-ask-the-operator) under the affected
+issue or task in the report or reply that raises it. The author keeps pending
+choices and dependent tasks open in the plan under `reviewing`. Never add a
+turn for the operator.
+
+The first regular reply after an answer records the question, the operator's
+decision and its effect. Write a faithful English account, retaining
+exact names, scope, conditions and any reason given. Distinguish the operator's
+words from the participant's conclusions. The other participant can cite
+that reply and assess the consequences on its own turn.
+
+On the author's first turn after the answer, carry the decision into the
+plan, including when creating it. Update affected tasks, dependencies and
+acceptance checks. Keep the decision and its reason even if a proposed task
+is dropped. If the decision reopens a settled plan, return it to `reviewing`
+and remove the obsolete [review record](#review-record). Mark any superseded
+choice in the plan and preserve the original replies.
+
+On resume, match pending questions and decisions across the source report,
+replies and plan before asking or dispatching again. Check for direct conflicts
+with recorded constraints even if no participant raised a question. Reuse the latest clear
+operator decision. If only the reply or plan records it, supply it to the next role
+and complete the missing record on the appropriate regular turn. If interrupted
+before any file captured the answer, recover it from the operator's message
+when available. If missing or conflicting, ask only about that choice.
+Never infer an answer from a model's proposal or approval.
 
 ## Configuration
 

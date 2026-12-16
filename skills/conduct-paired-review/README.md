@@ -28,8 +28,8 @@ Names preserve the original spelling: `AUDIT.md` produces `AUDIT-R01C.md` and
 
 The critic starts a fresh review. Each model then answers its opponent. The
 plan lists concrete changes, unresolved questions and acceptance checks.
-Both models must approve it. Four replies without reducing unresolved questions
-stop the discussion as `stalled`; continuing progress has no fixed round limit.
+Both models must approve it. By default, four replies without reducing unresolved
+questions stop the discussion as `stalled`. Progress has no fixed round limit.
 
 The author maintains the plan. On every pass the critic checks correctness,
 edge cases and unnecessary complexity in the reviewed work, the plan and
@@ -67,6 +67,26 @@ the summary also uses its findings, even if the review stopped before any replie
 or plan were saved. Open findings are marked in the table, which is omitted when
 there are no recorded findings. If agreement was blocked, the report explains
 what prevented it.
+
+## Decisions During Review
+
+The models check the available evidence and handle technical disagreements,
+wording and implementation details themselves. The coordinator asks you when
+an unresolved choice would materially affect the result or when a proposed
+change would undo a deliberate design choice, even if both models prefer it.
+
+For example, a proposal gives each stage a public command with the same name
+as the stage. The models can simplify the shared implementation on their own.
+Before removing those commands, the coordinator might ask, “Should each stage
+remain directly callable by name, or may we replace those commands with one
+entry point and require callers to specify the stage as an argument?”
+
+Answer the coordinator once. Dependent work waits for your answer. Waiting
+neither consumes nor resets the stagnation count. The coordinator passes your
+answer to both models, and they record it in the replies and plan so a resumed
+review can use it. You never have to forward messages. Both models still
+need to approve the resulting plan. Only an explicit `apply` authorizes the
+document update.
 
 ## Skill Configuration
 

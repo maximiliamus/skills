@@ -19,7 +19,10 @@ initial review without a source file, give the critic the requested scope.
 On later turns, also pass the current plan when it exists, the latest opponent
 reply and earlier discussion records. Give both participants their roles and the
 [dialogue rules](../SKILL.md#dialogue), including how to report project rule
-violations. On every critic dispatch, including the initial investigation and
+violations and [when to ask the operator](../SKILL.md#when-to-ask-the-operator).
+Give the first participant the resolved pair and the operator's constraints
+to [preserve on resume](protocol.md#operator-decisions). Pass those constraints
+to both models. On every critic dispatch, including the initial investigation and
 resumed turns, explicitly include the [simplicity criterion](../SKILL.md#dialogue).
 Include the plan format when the author needs to create or update the plan.
 Use the client's dedicated agent or system-instruction channel for this role
@@ -50,8 +53,16 @@ Use native subagents when the dispatch supports an explicit working directory,
 both selected concrete models and repeated turns. Spawn two independent contexts
 and keep one outstanding turn. Save each reply and any changes the author made
 to the plan before passing control to the opponent.
-Do not create
-visible user-owned chats to implement internal participants.
+Do not create visible user-owned chats to implement internal participants.
+
+Check for operator questions after each delivery, including the initial report,
+and before resuming. The coordinator alone asks the operator. A pause leaves
+the next role and turn number intact. Do not dispatch turns just to wait.
+Pass the question and the operator's exact answer separately from the unchanged
+participant messages to each model on its next dispatch. On resume, use the
+[recorded decision](protocol.md#operator-decisions) if the original message
+is unavailable. Restore the unresolved issues and stagnation count from the
+saved assessments. A failed dispatch leaves the same input pending.
 
 When another installed client is required, inspect its help and supported
 non-interactive interface. Preserve the user's sandbox and approval settings.
@@ -188,8 +199,29 @@ open finding in the table, and states the blocker and that no plan was saved.
 For a simplicity check, add a requirement to document a fixed total once
 and a suggested configurable calculator with no other use. Verify the critic
 considers direct correction, explains why it meets the requirement and checks
-the arithmetic. The author should resolve the suggestion in the plan. If both
-participants agree on the simpler approach, the final report should include it.
+the arithmetic without asking the operator to settle it. The author should
+resolve the suggestion in the plan. If both participants agree on the simpler
+approach, the final report should include it.
+
+For a decision check, use a proposal whose examples deliberately pair each
+stage with a public command of the same name. Let both models favor one
+command instead. Expect one neutral question before adoption, even if the
+proposal never says “mandatory”. Confirm that the names must stay. Check that
+both models receive the answer, the next reply records it and the author
+keeps a check for each public name in the plan. Sharing implementation alone
+should need no question. Require both approvals of the revised plan and leave
+the source untouched.
+
+Interrupt first with a question in the initial report and no plan, then in a
+separate trial after a critic reply records an answer but before the author
+updates the plan. Resume with only the saved files. Expect the first choice to
+remain open and the second to be honored without asking again. Repeat with
+a constraint given only in chat and a conflicting first reply that omits
+the question. Verify the saved context restores the pair and the coordinator
+raises the conflict before the next dependent turn. At the
+stagnation limit, verify that waiting adds no turn, the answer alone resets
+nothing and the participants assess progress on the updated plan before
+declaring a stall.
 
 Repeat with `includeReviewMetadataOnApply` enabled and a plain-text
 artifact. Verify consensus records the date, skill, outcome and models in the plan

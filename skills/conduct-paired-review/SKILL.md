@@ -61,7 +61,8 @@ numbered reply (`-R01A.md`).
    history. Never silently resume, clean, overwrite or choose another name.
    Existing metadata in the artifact itself does not block a new cycle.
    With no review files, start fresh from the current artifact.
-   When resuming, continue after the latest reply, using the opposite role.
+   When resuming, recover [operator decisions](references/protocol.md#operator-decisions)
+   before dispatch. Continue after the latest reply, using the opposite role.
    Never invent missing turns or overwrite a reply. If history conflicts
    or has gaps, explain the conflict and clarify it before continuing.
 3. A new document discussion begins with the critic. If an initial review is the
@@ -179,6 +180,43 @@ checks intended for future implementation by the operator.
 Keep stable issue/task labels and the reasons for accepting or rejecting objections.
 A proposed task does not resolve an issue while either participant disputes it.
 
+### When To Ask The Operator
+
+Both participants distinguish the intended outcome and essential properties
+from implementation options and open questions. Check the request, prior
+decisions and available evidence. A proposal can show a deliberate design
+choice without labeling it mandatory. Resolve technical disputes on the facts
+and refine wording or change the implementation approach independently when
+intent and observable behavior are preserved.
+
+If a proposed addition, removal or other change would reverse a deliberate
+choice, get the operator's agreement first, even if both models favor it.
+Also ask when a remaining uncertainty about intent, requirements or a
+trade-off could materially change the result or its consequences.
+
+1. As soon as either participant needs a decision, flag it for the coordinator
+   in the initial report or current reply. Identify the affected requirement
+   or task, the open question, viable options and their consequences.
+   Include the original scenario when proposing to change it. Keep the issue
+   open and use `reviewing` for the reply.
+2. The coordinator preserves the response unchanged and also flags direct
+   conflicts with explicit operator instructions that neither model raised.
+   If a prior decision already settles the question, relay it. Otherwise ask
+   one concrete question in the operator's language before further debate,
+   approval or a stagnation stop. Present the options and consequences
+   neutrally. Leave evaluation to the models.
+3. Pause dependent work until the operator answers. Only independent issues
+   may proceed. Silence, deferral or an ambiguous answer leaves the affected
+   choice open. Ask only for the missing part. If blocked, report what is
+   pending and wait for the operator. A pause for input is part of the
+   discussion and needs no final report.
+4. Pass the answer to **both** participants as separate operator input on their
+   next turns. Follow the [recording and recovery rules](references/protocol.md#operator-decisions).
+   Treat the choice as binding within its scope. Revisit it only if the
+   operator changes it or new evidence materially changes the premise.
+
+### Continuing The Discussion
+
 Send the current plan, latest opponent reply with its recorded discoveries, and
 earlier evidence to the next participant automatically. Before the author's first
 turn, pass the source and available replies without inventing a plan. The operator
@@ -186,7 +224,9 @@ must not relay turns. Existing files
 provide the context when resuming; no separate session record is needed.
 
 Consensus requires both participants to explicitly approve the same current plan
-with no open issues. If the plan changes, obtain both approvals again. A reply's
+with no open issues. An operator answer settles only the stated choice. Both
+models must assess its consequences and explicitly approve the resulting plan.
+If the plan changes, obtain both approvals again. A reply's
 status records the participant's position on the whole plan. A no-change plan is
 valid when both models justify it.
 
@@ -202,6 +242,13 @@ plan establishes the baseline; any decrease resets the count. Participants ident
 unresolved issues and state when agreement or stagnation is reached. The
 coordinator relays that outcome without making its own substantive assessment.
 Agreement takes precedence over stagnation.
+
+Count substantive numbered replies as usual. Asking the operator, waiting,
+relaying an answer and resuming neither advance nor reset the count. If the
+limit is reached before both participants have evaluated a pending question
+and its answer in the plan, defer declaring a stall until they do. Apply the
+same limit to the running count, including any reset for fewer open issues.
+
 A failure, timeout or silence is never agreement. Keep existing files and report
 transport failures; a stopped coordinator resumes only when invoked again.
 
@@ -229,7 +276,8 @@ agreement from the participants' approvals and the current plan.
    resolution in the same row. For an unresolved finding, mark it as open and
    state the unresolved point. Omit the table if there are no recorded findings.
 3. Emphasize the **main outcome** in bold and give the key decisions, using a
-   list when helpful. Include any significant agreed simplifications. If both
+   list when helpful. Distinguish the operator's choices from the models'
+   conclusions. Include any significant agreed simplifications. If both
    participants agreed on a no-change plan, give their reason. If they did not
    reach agreement, distinguish pending proposals from any decisions they made.
 4. Close by stating whether any disagreements remain and giving the plan's
@@ -253,6 +301,9 @@ If it is missing, report the expected path and stop without creating a plan or
 starting a new discussion.
 
 Verify the participants' agreement from the replies and the current plan.
+Check the [decision history](references/protocol.md#operator-decisions).
+Stop if a conflict or question remains open or a decision still needs to
+be incorporated and reviewed. Answering a question never authorizes `apply`.
 Interpret the [legacy plan status](references/protocol.md#markdown-files)
 according to the same consensus requirement. A missing or unconcluded plan
 cannot be applied. An operator accepting the plan may set `approved`.
