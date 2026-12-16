@@ -137,6 +137,84 @@ def test_explicit_hashed_plan_preserves_existing_family_without_renaming(tmp_pat
     assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in tmp_path.iterdir()} == before
 
 
+COLLISIONS = [
+    ("note.txt", "note-59700155e034"),
+    ("\u2603.md", "file-fea813aeaf229eb0d5f5"),
+    ("SAMPLE-REVIEW-INPUT.md", "file-ada4cca8ea7621463229"),
+]
+
+
+@pytest.mark.parametrize("original,stem", COLLISIONS)
+def test_conflicting_originals_require_a_verified_plan(tmp_path, capsys, original, stem):
+    source = tmp_path / original
+    literal = tmp_path / f"{stem}.md"
+    plan = tmp_path / f"{stem}-RP.md"
+    reply = tmp_path / f"{stem}-R01C.md"
+    for item in (source, literal):
+        item.write_text("Original", encoding="utf-8")
+    # Even an ambiguous family has nothing to remove before any history exists.
+    assert review.clean_review(source, as_source=True) == {"removed": []}
+    reply.write_text("Review", encoding="utf-8")
+
+    def blocked(*args):
+        before = {p: p.read_bytes() for p in tmp_path.iterdir()}
+        assert review.main(list(args)) == 2
+        assert json.loads(capsys.readouterr().err)["status"] == "needs-clarification"
+        assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+    # A constructed pathname cannot select orphaned replies.
+    blocked("files", str(plan))
+    blocked("clean", str(plan))
+    plan.write_text(f"## Goal\n\nRefine [{original}]({original}).\n", encoding="utf-8")
+    for item in (source, literal):
+        blocked("files", str(item))
+        blocked("files", str(item), "--as-source")
+        blocked("inspect-review", str(item), "--author-role", "author")
+        blocked("clean", str(item), "--as-source")
+        blocked("clean", str(item))
+
+    # The coordinator verifies Goal before using the explicit existing plan.
+    assert review.review_files(plan) == {"plan": str(plan), "replies": [str(reply)]}
+    assert review.clean_review(plan)["removed"] == [str(reply), str(plan)]
+    assert set(tmp_path.iterdir()) == {source, literal}
+
+
+def test_ownership_scan_filters_before_path_checks(tmp_path, monkeypatch):
+    source = tmp_path / "note.txt"
+    source.write_text("Source")
+    directory = tmp_path / "note-59700155e034.md"
+    directory.mkdir()
+    unrelated = tmp_path / "other.md"
+    unrelated.write_text("Other")
+    (tmp_path / "other-link.md").hardlink_to(unrelated)
+    checked = review.checked
+
+    def selective_check(path, **kwargs):
+        assert not Path(path).name.startswith("other")
+        return checked(path, **kwargs)
+
+    monkeypatch.setattr(review, "checked", selective_check)
+    plan = tmp_path / "note-59700155e034-RP.md"
+    plan.write_text("Plan")
+    assert review.review_files(source) == {"plan": str(plan), "replies": []}
+    assert review.clean_review(source)["removed"] == [str(plan)]
+    assert directory.is_dir()
+    assert unrelated.read_text() == "Other"
+
+
+def test_ownership_scan_rejects_a_matching_hardlink(tmp_path):
+    source = tmp_path / "note.txt"
+    source.write_text("Source")
+    target = tmp_path / "other.md"
+    target.write_text("Other")
+    (tmp_path / "note-59700155e034.md").hardlink_to(target)
+    plan = tmp_path / "note-59700155e034-RP.md"
+    plan.write_text("Plan")
+    with pytest.raises(review.ReviewError, match="Hard-linked"):
+        review.clean_review(source)
+    assert plan.exists()
+
+
 def test_different_input_formats_do_not_share_artifacts(tmp_path):
     names = {review.review_files(tmp_path / name)["plan"]
              for name in ("claim.md", "claim.txt", "claim.json")}
@@ -205,20 +283,74 @@ def test_interrupted_cleanup_can_remove_remaining_files(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
-def test_redirected_artifact_prevents_cleanup_before_deletion(tmp_path):
-    first = tmp_path / "claim-R01C.md"
+@pytest.mark.parametrize("nested_suffix", ["RP", "R01A"])
+def test_cleanup_rechecks_overlap_after_collecting_versions(tmp_path, monkeypatch, nested_suffix):
+    source = tmp_path / "claim.md"
+    source.write_text("Source")
+    reply = tmp_path / "claim-R01C.md"
+    reply.write_text("First response")
+    plan = tmp_path / "claim-RP.md"
+    plan.write_text("Plan")
+    nested = tmp_path / f"claim-R01C-{nested_suffix}.md"
+    read = Path.read_bytes
+
+    def start_nested_review(path):
+        body = read(path)
+        if path == reply and not nested.exists():
+            nested.write_text("New discussion")
+        return body
+
+    monkeypatch.setattr(Path, "read_bytes", start_nested_review)
+    with pytest.raises(review.ClarificationNeeded, match="own review"):
+        review.clean_review(source)
+    assert nested.exists() and reply.read_text() == "First response"
+    assert plan.exists() and source.read_text() == "Source"
+
+
+def test_cleanup_rejects_changed_content_even_with_same_size_and_timestamp(tmp_path, monkeypatch):
+    source = tmp_path / "claim.md"
+    source.write_text("Source")
+    reply = tmp_path / "claim-R01C.md"
+    reply.write_text("First")
+    plan = tmp_path / "claim-RP.md"
+    plan.write_text("Plan")
+    read = Path.read_bytes
+
+    def change_reply(path):
+        if path == plan:
+            previous = reply.stat()
+            reply.write_text("Other")
+            os.utime(reply, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", change_reply)
+    with pytest.raises(review.ReviewError, match="File changed"):
+        review.clean_review(source)
+    assert reply.read_text() == "Other" and plan.exists()
+
+
+@pytest.mark.parametrize("filename", ["claim-RP.md", "note-59700155e034.md", "unrelated.md"])
+def test_redirected_artifact_prevents_cleanup_before_deletion(tmp_path, filename):
+    stem = "claim" if filename == "claim-RP.md" else "note-59700155e034"
+    source = tmp_path / ("claim.md" if stem == "claim" else "note.txt")
+    source.write_text("Source")
+    first = tmp_path / f"{stem}-R01C.md"
     first.write_text("Review", encoding="utf-8")
     outside = tmp_path / "outside"
     outside.mkdir()
-    target = tmp_path / "claim-RP.md"
+    target = tmp_path / filename
     if os.name == "nt":
         result = subprocess.run(["cmd", "/c", "mklink", "/J", str(target), str(outside)],
                                 capture_output=True, check=False)
         assert result.returncode == 0
     else:
         target.symlink_to(outside, target_is_directory=True)
+    if filename == "unrelated.md":
+        assert review.clean_review(source, as_source=True)["removed"] == [str(first)]
+        assert target.exists() and source.exists()
+        return
     with pytest.raises(review.ReviewError, match="Redirected"):
-        review.clean_review(tmp_path / "claim.md", as_source=True)
+        review.clean_review(source, as_source=True)
     assert first.exists() and not list(outside.iterdir())
 
 

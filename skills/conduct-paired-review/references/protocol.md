@@ -266,6 +266,7 @@ python <helper> files <absolute-source-path> --as-source
 python <helper> files <absolute-plan-path>
 python <helper> inspect-review <absolute-review-path> --author-role author
 python <helper> clean <absolute-source-path> --as-source
+python <helper> clean <absolute-plan-path>
 python <helper> clean <source> --as-source --after-apply <plan>
 ```
 
@@ -291,6 +292,18 @@ is treated as part of its name. For a plan path, omit it. A numbered review file
 used as the original source also keeps its full name; it is not stripped back to
 another document. The plan's Goal identifies the original file when resuming.
 
+Distinct originals can generate the same names. For example, `note.txt`
+and `note-59700155e034.md` both use `note-59700155e034-RP.md`. The helper
+compares the selected stem with sibling originals' current and earlier
+uppercase names. Competing originals block source lookup, inspection and
+cleanup with `needs-clarification` (exit code 2). A missing plan path cannot
+select orphaned replies around this check.
+
+An explicit existing plan selects a filename family mechanically. Before
+continuing or deleting it, the coordinator must verify the Goal link and
+discussion evidence identify the intended original. If evidence is missing,
+ambiguous or contradictory, preserve the files and ask for clarification.
+
 `inspect-review` reads the original review writer's role from the prompt or a
 filename marker and returns the opponent as `nextRole`, the new `firstReply`
 path at turn 01, and the plan path. It creates, renames and modifies nothing.
@@ -304,18 +317,28 @@ context, not an invented session.
 beside the original source. Resolve that original document from the plan's Goal
 and use `--as-source` to preserve its full filename, including a review suffix.
 The original review is never a generated reply or a cleanup target.
-Manual mode requires a separate operator `clean` command. Automatic mode
+Manual mode requires a separate operator `clean` command. For a verified
+explicit selection, use `clean <absolute-plan-path>` without `--as-source`.
+Manual cleanup with no matching files does nothing.
+
+Automatic mode
 requires explicit `apply` and [verified success](../SKILL.md#apply) in this
 invocation. Use absolute paths for the source and the exact applied plan.
-The helper checks
-the source, plan path, current project flag and the saved three-line header
+The plan must be a sibling with the current name or the earlier hashed
+name for a portable uppercase stem. Only the selected family is removed,
+even when both exist for one original. Competing originals still block
+automatic cleanup. Leave the applied document and discussion intact and
+report the ambiguity. Never retry in manual mode without a new operator
+command. The helper checks the source, plan path, current project flag and
+the saved three-line header
 (`---`, `status: applied`, `---`). The coordinator verifies the actual
 document update and approvals. Never infer success from the header alone.
 Both modes remove the plan last so a later manual cleanup can finish after
 an interruption.
-If a cleanup candidate has its own plan or replies, the helper returns
-`needs-clarification` (exit code 2) before deleting anything. Resolve the overlap
-with the operator; a matching filename alone does not authorize deleting another
-discussion's original document.
-No matching files is a no-op. A later explicit cleanup covers any matching files
-currently present; no deleted-history record is kept.
+
+The helper checks all candidates for their own plan or replies before
+any deletion. It rechecks each file's identity, content and overlap just
+before removal. An overlap stops cleanup with `needs-clarification` (exit
+code 2). Preserve the affected source and remaining files for clarification.
+These checks cannot exclude concurrent changes after the last inspection.
+A later explicit cleanup covers current matches. No deletion history is kept.

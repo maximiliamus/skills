@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paired reviews explain which project rule a change violates and how to
   fix it. Rule titles or summaries alongside any assigned IDs make findings
   and agreed fixes easier to understand.
+- Paired reviews protect unrelated discussions when documents share review
+  filenames. You can resume a verified discussion and clear its files while
+  keeping other reviews of the same document.
 
 ## [0.7.0] - 2026-12-15
 

@@ -159,6 +159,49 @@ def test_automatic_cleanup_guards(project, capsys, case):
     assert {p: p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
 
 
+@pytest.mark.parametrize("select_legacy,both", [(True, False), (True, True), (False, True)])
+def test_auto_cleanup_selects_only_the_applied_family(project, select_legacy, both):
+    write_json(project / review.PROJECT_CONFIG_NAME, {**template(), "cleanOnApply": True})
+    source = project / "SAMPLE-REVIEW-INPUT.md"
+    source.write_text("Updated source")
+    legacy = "file-ada4cca8ea7621463229"
+    for stem in ([legacy, source.stem] if both else [legacy]):
+        (project / f"{stem}-RP.md").write_text("---\nstatus: applied\n---\n")
+        (project / f"{stem}-R01C.md").write_text("Reply")
+    selected = legacy if select_legacy else source.stem
+    plan = project / f"{selected}-RP.md"
+    reply = project / f"{selected}-R01C.md"
+    before = {p: p.read_bytes() for p in project.iterdir() if p.is_file()}
+    with pytest.raises(review.ClarificationNeeded):
+        review.review_files(source, as_source=True)
+    assert review.review_files(plan)["replies"] == [str(reply)]
+    result = review.clean_review(source, as_source=True, after_apply=plan)
+    assert result["removed"] == [str(reply), str(plan)]
+    del before[reply], before[plan]
+    assert {p: p.read_bytes() for p in project.iterdir() if p.is_file()} == before
+
+
+@pytest.mark.parametrize("name,stem", [
+    ("note.txt", "note-59700155e034"),
+    ("\u2603.md", "file-fea813aeaf229eb0d5f5"),
+    ("SAMPLE-REVIEW-INPUT.md", "file-ada4cca8ea7621463229"),
+])
+def test_auto_cleanup_refuses_competing_originals(project, capsys, name, stem):
+    write_json(project / review.PROJECT_CONFIG_NAME, {**template(), "cleanOnApply": True})
+    source = project / name
+    literal = project / f"{stem}.md"
+    source.write_text("Updated source")
+    literal.write_text("Different original")
+    plan = project / f"{stem}-RP.md"
+    plan.write_text("---\nstatus: applied\n---\n")
+    (project / f"{stem}-R01C.md").write_text("Response")
+    before = {p: p.read_bytes() for p in project.iterdir() if p.is_file()}
+    for item in (source, literal):
+        assert review.main(["clean", str(item), "--as-source", "--after-apply", str(plan)]) == 2
+        assert json.loads(capsys.readouterr().err)["status"] == "needs-clarification"
+        assert {p: p.read_bytes() for p in project.iterdir() if p.is_file()} == before
+
+
 @pytest.mark.parametrize("nested", [False, True])
 def test_config_commands_use_active_project_without_a_path(project, monkeypatch, capsys, nested):
     working = project / "docs/subdirectory" if nested else project

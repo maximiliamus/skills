@@ -282,18 +282,59 @@ def marker_stem(stem):
     return document_stem(Path(stem + ".md"))
 
 
+def eligible_stems(source):
+    """Current family first, then the earlier hash for portable uppercase stems."""
+    current = document_stem(source)
+    if portable_stem(source.stem) and source.stem != source.stem.lower():
+        return current, "file-" + digest(source.name.encode("utf-8"))[:20]
+    return (current,)
+
+
+def check_ownership(entries, stem, source):
+    # An absent plan handle supplies no source. Count actual candidates instead.
+    owner = source
+    for entry in entries:
+        try:
+            stems = eligible_stems(entry)
+        except UnicodeEncodeError:
+            # Undecodable directory entries cannot generate a UTF-8 family.
+            continue
+        if stem not in stems:
+            continue
+        candidate = checked(entry)
+        if candidate.is_dir():
+            continue
+        if owner is None:
+            owner = candidate
+        elif candidate.name != owner.name and not (owner.exists() and candidate.samefile(owner)):
+            raise ClarificationNeeded(
+                f"Multiple originals could own {stem}-RP.md: {owner} and {candidate}. "
+                "Verify the Goal of an existing explicit plan or clarify ownership."
+            )
+
+
 def review_files(source, *, as_source=False):
+    return discover(source, as_source=as_source)
+
+
+def discover(source, *, as_source, after_apply=None, cleaning=False):
     require(Path(source).is_absolute(), "Supply an absolute file path")
     source = checked(source)
     match = None if as_source else re.fullmatch(r"(.+)-RP\.md", source.name)
     require(not source.exists() or source.is_file(), "Input must be a regular file")
-    stem = marker_stem(match[1]) if match else document_stem(source)
+    current, *legacy = eligible_stems(source)
+    stem = marker_stem(match[1]) if match else current
     entries = list(source.parent.iterdir())
-    if match is None and portable_stem(source.stem) and source.stem != source.stem.lower():
-        # Earlier builds incorrectly hashed uppercase stems. Do not silently
-        # create a second history or decide how existing files should be renamed.
-        previous = "file-" + digest(source.name.encode("utf-8"))[:20]
-        previous_pattern = re.compile(re.escape(previous) + r"-(?:RP|R[0-9]{2,}[AC])\.md")
+    if after_apply is not None:
+        require(as_source and Path(after_apply).is_absolute(),
+                "Automatic cleanup requires the source and an absolute plan")
+        selected = checked(after_apply)
+        require(selected.is_file() and selected.parent.samefile(source.parent)
+                and selected.name in {s + "-RP.md" for s in (current, *legacy)},
+                "Expected the applied plan for this artifact")
+        stem = selected.name.removesuffix("-RP.md")
+    elif match is None and legacy:
+        previous_pattern = re.compile(re.escape(legacy[0]) + r"-(?:RP|R[0-9]{2,}[AC])\.md")
         previous_files = sorted(str(p) for p in entries if previous_pattern.fullmatch(p.name))
         if previous_files:
             raise ClarificationNeeded(
@@ -313,6 +354,9 @@ def review_files(source, *, as_source=False):
     replies.sort()
     plan = checked(source.with_name(stem + "-RP.md"))
     require(not plan.exists() or plan.is_file(), "Plan is not a regular file")
+    explicit = match and source.name == plan.name and plan.is_file()
+    if not explicit and (not cleaning or replies or plan.is_file()):
+        check_ownership(entries, stem, None if match else source)
     return {"plan": str(plan), "replies": [str(item[2]) for item in replies]}
 
 
@@ -343,20 +387,24 @@ def check_applied_plan(source, plan, expected_plan):
     require(header == ["---", "status: applied", "---"], "Expected applied plan frontmatter")
 
 
+def check_overlap(path):
+    own_review = discover(path, as_source=True, cleaning=True)
+    if Path(own_review["plan"]).exists() or own_review["replies"]:
+        raise ClarificationNeeded(
+            f"Cleanup would remove a source with its own review files: {path}. "
+            "Clarify the overlapping discussions before deleting any files."
+        )
+
+
 def clean_review(source, *, as_source=False, after_apply=None):
-    paths = review_files(source, as_source=as_source)
+    paths = discover(source, as_source=as_source, after_apply=after_apply, cleaning=True)
     # Both cleanup modes use the same filename and overlap protections.
     files = [Path(p) for p in paths["replies"]]
     plan = Path(paths["plan"])
     if plan.exists():
         files.append(plan)  # Leave the plan available if an earlier deletion fails.
     for path in files:
-        own_review = review_files(path, as_source=True)
-        if Path(own_review["plan"]).exists() or own_review["replies"]:
-            raise ClarificationNeeded(
-                f"Cleanup would remove a source with its own review files: {path}. "
-                "Clarify the overlapping discussions before deleting any files."
-            )
+        check_overlap(path)
     versions = [(path, path.stat(), digest(path.read_bytes())) for path in files]
     if after_apply is not None:
         require(as_source and plan in files, "Automatic cleanup requires the source and plan")
@@ -366,6 +414,7 @@ def clean_review(source, *, as_source=False, after_apply=None):
         require((current.st_ino, current.st_mtime_ns, current.st_size)
                 == (previous.st_ino, previous.st_mtime_ns, previous.st_size)
                 and digest(path.read_bytes()) == checksum, f"File changed during cleanup: {path}")
+        check_overlap(path)
         path.unlink()
     return {"removed": [str(path) for path in files]}
 
