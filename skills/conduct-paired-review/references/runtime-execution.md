@@ -14,8 +14,12 @@ owns the source document. Set it in the runtime call or the process launcher.
 For an initial review without a source file, use the root of the repository
 whose functionality is under review.
 
-Give each participant the review goal and the original document's path. For an
-initial review without a source file, give the critic the requested scope.
+Give each participant the review goal and the original document's path
+when available. On start and resume, give both models the same
+[review boundaries](../SKILL.md#start-or-resume), applicable rules,
+approved requirements, prior decisions and their sources. Distinguish the
+changes under review from earlier work supplied only for context. Include
+this guidance in the critic's initial investigation even without a source.
 On later turns, also pass the current plan when it exists, the latest opponent
 reply and earlier discussion records. Give both participants their roles and the
 [dialogue rules](../SKILL.md#dialogue), including how to report project rule
@@ -234,6 +238,18 @@ the source untouched.
 
 Exercise these interruptions and decisions separately.
 
+- Limit a repeat review to a new change. Give both models a previously
+  approved requirement and a rule requiring a link. Verify they check the
+  change against the requirement without reopening it, including after
+  resumption. Check the link survives in the finding and revised plan.
+  If the project bars another review, expect no dispatch or file changes.
+- Raise two independent choices in the initial report. Expect one neutral
+  question in the operator's language with the constraint source, options
+  and effects. Interrupt after a partial answer. Resume with only the
+  missing part, then ask the second question if still open. Verify both
+  decisions survive before `R01A` without an intervening turn. Repeat
+  with an existing decision settling the second choice and expect no
+  repeat question.
 - Resume with only the initial report, then with only the first reply or
   a decision-only plan beside an unchanged source. Recover the goal,
   outcome, overridden pair, opening role and two

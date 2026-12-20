@@ -96,14 +96,16 @@ by reading the actual responses and current plan in
 In the first new report, reply or author-created plan, record the goal,
 expected outcome, resolved participants by role and all constraints known
 only from the request, including those unrelated to the current issue.
-Keep this context in the body and carry it into the plan. Leave an existing
+Include the review boundary and cite the project sources for relevant
+restrictions, approved requirements and prior decisions. Keep this context
+in the body and carry it into the plan. Leave an existing
 source unchanged. A new chat must be able to recover the review even if
 only the first report survives.
 
-Record a [question](../SKILL.md#when-to-ask-the-operator) under the affected
-issue or task in the report or reply that raises it. The author keeps pending
-choices and dependent tasks open in the plan under `reviewing`. Never add a
-turn for the operator.
+Record each [question](../SKILL.md#when-to-ask-the-operator) under its issue
+in the report or reply that raises it, including choices still waiting to
+be asked. The author keeps pending choices and dependent tasks open in the
+plan under `reviewing`. Never add a turn for the operator.
 
 For each answer, the author immediately saves a plan-only entry under
 `Operator decisions`. Link it to the issue or task and include a short
@@ -126,7 +128,11 @@ other participant can cite it. On the author's next regular turn, reconcile
 affected tasks, dependencies and acceptance checks with the saved decision.
 
 On resume, compare the source, replies, plan and available operator messages.
-Recover the pair, pending role, unanswered questions and constraints.
+Recover the pair, pending role and constraints. Reconstruct open choices
+from the issues and saved decisions in the report, replies and plan.
+Resume with the unresolved part of the current question, then take the
+remaining questions [one at a time](../SKILL.md#when-to-ask-the-operator).
+Keep decisions on distinct issues separate even with the same turn reference.
 Check for direct conflicts with recorded constraints even if neither
 participant raised them.
 Reuse verified entries without duplication, even if no reply mentions them.

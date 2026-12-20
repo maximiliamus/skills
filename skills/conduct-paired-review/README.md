@@ -10,6 +10,11 @@ There are two goals: **refine the original intent** and **improve existing
 functionality**. The skill derives the goal from your initial request and context.
 If the intended goal or result is unclear, it asks you before starting.
 
+When a review starts or resumes, both models receive the project's rules,
+review boundaries, approved requirements and prior decisions. If the project
+limits a repeat review to new changes, the models check those changes
+against earlier decisions without reopening them.
+
 ```text
 $conduct-paired-review "<absolute-path>/artifact.md"
 ```
@@ -53,7 +58,8 @@ When either model finds a project rule violation, it explains how the
 work violates the rule and proposes a correction. From the first draft,
 each finding and related plan task includes the full rule title preceded
 by any assigned ID. For untitled rules, the models keep the ID if present
-and summarize the requirement.
+and summarize the requirement. Findings and plan tasks retain any links
+the project requires.
 
 The source keeps its original name and remains separate from the numbered replies.
 The replies and plan are the complete discussion record. Reuse the source or plan
@@ -84,11 +90,14 @@ Before removing those commands, the coordinator might ask, “Should each stage
 remain directly callable by name, or may we replace those commands with one
 entry point and require callers to specify the stage as an argument?”
 
+The coordinator asks one question at a time in your language, explaining
+the options, their effects and where any known constraint comes from.
 The review pauses until you answer. The models can continue on independent
 issues only if you explicitly ask them to. The author immediately saves
 each decision in the plan, creating it if needed. If you answer in part,
-the coordinator asks only about the remaining choice. Waiting and saving
-leave the turn order and stagnation count unchanged.
+the coordinator clarifies the missing part before moving to the next
+unresolved question. Waiting and saving leave the turn order and
+stagnation count unchanged.
 
 The coordinator verifies the save and passes your answer to both models.
 An interrupted review can resume without repeating a settled question.
